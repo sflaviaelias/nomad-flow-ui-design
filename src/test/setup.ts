@@ -7,4 +7,7 @@ Object.defineProperty(window, "matchMedia", { writable: true, value: (query: str
 vi.stubGlobal("ResizeObserver", class {
   observe = vi.fn(); unobserve = vi.fn(); disconnect = vi.fn();
 });
+vi.stubGlobal("IntersectionObserver", class {
+  observe = vi.fn(); unobserve = vi.fn(); disconnect = vi.fn();
+});
 afterEach(() => { cleanup(); localStorage.clear(); sessionStorage.clear(); });
