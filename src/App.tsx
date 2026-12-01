@@ -40,6 +40,7 @@ import { AuthProvider } from "@/contexts/AuthProvider";
 import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
 import ConfirmEmailPage from "@/features/auth/ConfirmEmailPage";
 import TripDetailsPage from "@/pages/TripDetailsPage";
+import DemoTripCollection from "@/features/entry/DemoTripCollection";
 import DemoTripPage from "@/features/entry/DemoTripPage";
 
 const queryClient = new QueryClient();
@@ -59,7 +60,8 @@ function AppWrapper() {
     <TooltipProvider>
       <NavigationHistoryProvider>
         <Routes>
-          <Route path="/demo" element={<DemoTripPage />} />
+          <Route path="/demo" element={<DemoTripCollection />} />
+          <Route path="/demo/:slug/:stopSlug?" element={<DemoTripPage />} />
           <Route path="/onboarding" element={<OnboardingFlow onFinish={onboarding.finishOnboarding} />} />
           <Route path="/auth/access" element={<AuthAccessScreen />} />
           <Route path="/auth/signup" element={<SignupScreen />} />

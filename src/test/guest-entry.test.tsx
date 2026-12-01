@@ -9,7 +9,6 @@ vi.mock("@/integrations/supabase/client", () => ({
 }));
 import App from "@/App";
 import { createTrip } from "@/lib/trips";
-import { demoTrip } from "@/features/entry/demo-trip";
 import { safeAuthReturn } from "@/features/auth/return-path";
 beforeEach(() => { fake.reset(); window.history.replaceState(null, "", "/"); });
 async function login() {
@@ -30,9 +29,15 @@ it("lets a first-time guest explore a fictional read-only trip and return withou
   render(<App />);
   await userEvent.click(await screen.findByRole("link", { name: "Explorar como convidado" }));
   expect(window.location.pathname).toBe("/demo");
+  expect(localStorage.getItem("onboarding_done")).toBeNull();
+  await userEvent.click(screen.getByRole("link", { name: "Balkans 2027" }));
+  expect(window.location.pathname).toBe("/demo/balkans-2027");
   expect(screen.getByRole("article", { name: "Viagem de demonstração" })).toBeTruthy();
   expect(screen.getByText(/Dados fictícios/)).toBeTruthy();
-  expect(screen.getByText(/não uma estimativa de custo/)).toBeTruthy();
+  expect(screen.getByText("Orçamento total fictício")).toBeTruthy();
+  await userEvent.click(screen.getByRole("link", { name: "Sarajevo" }));
+  expect(screen.getByRole("heading", { name: "Sarajevo" })).toBe(document.activeElement);
+  expect(screen.getByRole("link", { name: "Sarajevo" }).getAttribute("aria-current")).toBe("page");
   expect(screen.queryByRole("textbox")).toBeNull();
   expect(screen.queryByRole("button", { name: /Salvar|Editar|Excluir/ })).toBeNull();
   expect(fake.client.auth.signUp).not.toHaveBeenCalled();
@@ -41,16 +46,37 @@ it("lets a first-time guest explore a fictional read-only trip and return withou
   expect(fake.insert).not.toHaveBeenCalled(); expect(fake.update).not.toHaveBeenCalled(); expect(fake.remove).not.toHaveBeenCalled();
   expect(fake.queries.filter((query) => query.table === "trips")).toHaveLength(0);
   expect(fake.client.functions.invoke).not.toHaveBeenCalled();
-  expect(Object.isFrozen(demoTrip)).toBe(true);
   await userEvent.click(screen.getByRole("link", { name: "Voltar para Home" }));
   await screen.findByRole("heading", { name: /Novos destinos/ });
 });
-it("requires authentication for a personal trip and preserves that action through login", async () => {
-  fake.register(); await fake.client.auth.signOut(); window.history.replaceState(null, "", "/demo");render(<App />);
-  await userEvent.click(await screen.findByRole("link", { name: "Criar uma viagem pessoal" }));
-  await screen.findByRole("heading", { name: "Bem-vindo" });
-  expect(window.location.pathname).toBe("/auth/access");
-  await userEvent.click(screen.getByRole("link", { name: "Já tem conta? Entrar" }));
+it.each([
+  ["/demo/balkans-2027/tirana", "Tirana"],
+  ["/demo/one-month-in-lisbon", "Lisbon"],
+  ["/demo/mexico-work-and-culture/oaxaca", "Oaxaca"],
+])("opens %s directly without onboarding", async (path, destination) => {
+  window.history.replaceState(null, "", path);
+  render(<App />);
+  await screen.findByRole("heading", { name: destination, exact: true });
+  expect(window.location.pathname).toBe(path);
+  expect(localStorage.getItem("onboarding_done")).toBeNull();
+  expect(fake.queries.filter((query) => query.table === "trips")).toHaveLength(0);
+});
+
+it.each(["/demo/unknown", "/demo/balkans-2027/oaxaca"])("offers collection recovery for %s", async (path) => {
+  window.history.replaceState(null, "", path);
+  render(<App />);
+  await screen.findByRole("heading", { name: "Exemplo não encontrado" });
+  await userEvent.click(screen.getByRole("link", { name: "Ver viagens de exemplo" }));
+  for (const title of ["Balkans 2027", "One Month in Lisbon", "Mexico: Work and Culture"]) {
+    expect(screen.getByRole("link", { name: title })).toBeTruthy();
+  }
+});
+
+it("starts a blank personal trip after signing in from a demo", async () => {
+  fake.register(); await fake.client.auth.signOut(); window.history.replaceState(null, "", "/demo/one-month-in-lisbon");render(<App />);
+  expect(screen.getByRole("link", { name: "Criar conta", exact: true }).getAttribute("href")).toBe("/auth/signup");
+  await userEvent.click(await screen.findByRole("link", { name: "Entrar", exact: true }));
+  expect(window.location.pathname).toBe("/auth/login");
   await login();await screen.findByLabelText("Destino");
   expect(window.location.pathname).toBe("/trip/new");
   expect((screen.getByLabelText("Destino") as HTMLInputElement).value).toBe("");
@@ -62,7 +88,7 @@ it("keeps the demo separate when already authenticated and never signs out to ex
   window.history.replaceState(null, "", "/auth/access");render(<App />);
   await screen.findByRole("link", { name: "Continuar com minha conta" });
   await userEvent.click(await screen.findByRole("link", { name: "Explorar como Convidado" }));
-  await screen.findByRole("article", { name: "Viagem de demonstração" });
+  await screen.findByRole("heading", { name: "Viagens de exemplo" });
   expect(fake.client.auth.signOut).not.toHaveBeenCalled();
   expect(fake.rows).toHaveLength(1);expect(fake.rows[0].destination).toBe("My real trip");
   expect(fake.queries.slice(before).filter((query) => query.table === "trips")).toHaveLength(0);
@@ -87,7 +113,7 @@ it("finishes the introduction in the demo without registration", async () => {
   window.history.replaceState(null, "", "/onboarding");render(<App />);
   await userEvent.click(await screen.findByRole("button", { name: "Continuar" }));
   await userEvent.click(screen.getByRole("button", { name: "Explorar como convidado" }));
-  await screen.findByRole("article", { name: "Viagem de demonstração" });
+  await screen.findByRole("heading", { name: "Viagens de exemplo" });
   expect(fake.client.auth.signUp).not.toHaveBeenCalled();
 });
 it("preserves input and focuses understandable login errors, then allows retry", async () => {
@@ -149,9 +175,10 @@ it("does not redirect away from the demo when a login started on another screen 
   fake.client.auth.signInWithPassword.mockImplementationOnce(async (credentials) => { await gate; return signIn(credentials); });
   window.history.replaceState(null, "", "/auth/login");render(<App />);await login();
   await userEvent.click(screen.getByRole("link", { name: "Explorar como convidado · sem cadastro" }));
-  await screen.findByRole("article", { name: "Viagem de demonstração" });
+  await screen.findByRole("heading", { name: "Viagens de exemplo" });
   await act(async () => release());
-  await screen.findByText("Comece uma viagem pessoal em branco. Este exemplo continua separado dos seus dados.");
   expect(window.location.pathname).toBe("/demo");
+  await userEvent.click(screen.getByRole("link", { name: "Mexico: Work and Culture" }));
+  await screen.findByText("Comece uma viagem pessoal em branco. Este exemplo continua separado dos seus dados.");
   expect(fake.rows).toHaveLength(0);
 });
