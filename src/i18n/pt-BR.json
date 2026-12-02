@@ -325,5 +325,40 @@
     "durationUnavailable": "Duração não informada",
     "dateUnavailable": "Data não informada",
     "budgetUnavailable": "Não informado"
+  },
+  "landing": {
+    "headline": "Planeje viagens no seu ritmo de trabalho.",
+    "intro": "O Go Nomad ajuda nômades digitais a reunir destinos, datas e orçamento em um só lugar antes de pegar a estrada.",
+    "sarajevoLocation": "Sarajevo, Bósnia e Herzegovina",
+    "oaxacaLocation": "Oaxaca, México",
+    "exploreIntro": "Veja como organizar uma viagem por várias cidades, um mês no mesmo lugar ou uma temporada de trabalho remoto.",
+    "illustrativeTrips": "Roteiros ilustrativos · Somente para leitura",
+    "whyTitle": "Todos os seus planos em um só lugar.",
+    "whyBody": "Organizar o próximo destino sem perder o ritmo de trabalho costuma envolver muitas abas, anotações e calendários. O Go Nomad reúne o essencial para você retomar seus planos quando precisar.",
+    "availableTitle": "O que você pode fazer hoje",
+    "available": {
+      "destination": {
+        "title": "Salvar e gerenciar viagens",
+        "body": "Reúna seus destinos planejados e anteriores em Minhas viagens."
+      },
+      "dates": {
+        "title": "Definir e ajustar datas",
+        "body": "Guarde as datas de chegada e partida junto com os detalhes de cada viagem."
+      },
+      "budget": {
+        "title": "Definir um orçamento",
+        "body": "Salve o valor planejado e consulte-o quando seus planos mudarem."
+      }
+    },
+    "futureIntro": "Estamos explorando estas ideias para versões futuras. Elas ainda não estão disponíveis no planejador.",
+    "future": {
+      "remoteWork": "Planejar estadias mais longas considerando internet confiável e espaço para trabalhar.",
+      "localDiscovery": "Encontrar lugares para visitar e se orientar antes de chegar.",
+      "community": "Trocar dicas práticas com quem trabalha e viaja.",
+      "aiAssistedPlanning": "Ajudar a comparar opções e organizar requisitos de entrada e saída."
+    },
+    "signupTitle": "Comece a organizar sua próxima viagem.",
+    "signupBody": "Crie uma conta para salvar seus destinos, datas e orçamento em um só lugar.",
+    "footerNavigation": "Navegação do rodapé"
   }
 }

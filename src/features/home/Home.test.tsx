@@ -14,7 +14,7 @@ function trip(id: string, start: string, end: string, budget: number | null = 50
   return { id, user_id: "account-a", destination: id, start_date: start, end_date: end, budget, currency: "BRL", notes: null, checklist: null, itinerary: null, created_at: "", updated_at: "", is_smart_trip: false };
 }
 function state(data: Trip[] = []) { return { data, isLoading: false, isError: false, isFetching: false, refetch: mocks.retry }; }
-function ui() { return <MemoryRouter><Routes><Route path="/" element={<Home />} /><Route path="/trip/:id" element={<h1>Trip detail destination</h1>} /><Route path="/trip/new" element={<h1>Create destination</h1>} /><Route path="/trips" element={<h1>Trips destination</h1>} /><Route path="/demo" element={<h1>Demo destination</h1>} /><Route path="/auth/signup" element={<h1>Signup destination</h1>} /><Route path="/auth/login" element={<h1>Login destination</h1>} /><Route path="/profile" element={<h1>Profile destination</h1>} /><Route path="/settings" element={<h1>Settings destination</h1>} /></Routes></MemoryRouter>; }
+function ui() { return <MemoryRouter><Routes><Route path="/" element={<Home />} /><Route path="/trip/:id" element={<h1>Trip detail destination</h1>} /><Route path="/trip/new" element={<h1>Create destination</h1>} /><Route path="/trips" element={<h1>Trips destination</h1>} /><Route path="/demo/:slug" element={<h1>Explore trip details</h1>} /><Route path="/auth/signup" element={<h1>Signup destination</h1>} /><Route path="/auth/login" element={<h1>Login destination</h1>} /><Route path="/profile" element={<h1>Profile destination</h1>} /><Route path="/settings" element={<h1>Settings destination</h1>} /></Routes></MemoryRouter>; }
 beforeEach(() => { vi.clearAllMocks(); mocks.auth.mockReturnValue({ user: { id: "account-a" }, loading: false, signOut: mocks.signOut }); mocks.trips.mockReturnValue(state()); });
 
 describe("Home", () => {
@@ -23,14 +23,28 @@ describe("Home", () => {
     // Disabled guest queries must never cause a personalized card, even with stray data.
     mocks.trips.mockReturnValue(state([trip("Private trip", today, today)]));
     render(ui());
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("Plan your next trip.");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("Plan trips around the way you work.");
     expect(screen.queryByTestId("trip-cover")).toBeNull();
     expect(screen.queryByText("Private trip")).toBeNull();
-    expect(screen.getByText(/These ideas are still in development/)).toBeTruthy();
+    expect(screen.getByText(/They aren’t available in the trip planner today/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Notificações" })).toBeNull();
     expect(screen.queryByText(/Resumo Inteligente/)).toBeNull();
-    await userEvent.click(screen.getByRole("link", { name: "Explore trips" }));
-    expect(screen.getByRole("heading", { name: "Demo destination" })).toBeTruthy();
+    expect(mocks.trips).not.toHaveBeenCalled();
+    const main = within(screen.getByRole("main"));
+    expect(main.getByRole("link", { name: "Explore trips" }).getAttribute("href")).toBe("#explore");
+    for (const [title, slug] of [
+      ["Balkans 2027", "balkans-2027"],
+      ["One Month in Lisbon", "one-month-in-lisbon"],
+      ["Mexico: Work and Culture", "mexico-work-and-culture"],
+    ]) {
+      expect(main.getByRole("link", { name: title }).getAttribute("href")).toBe(`/demo/${slug}`);
+    }
+    expect(main.getByRole("link", { name: "Create an account" }).getAttribute("href")).toBe("/auth/signup");
+    expect(main.queryByRole("link", { name: "Sign in" })).toBeNull();
+    expect(within(main.getByRole("region", { name: "One place for the plans that keep you moving." })).queryAllByRole("link")
+      .every((link) => link.getAttribute("href")?.startsWith("https://unsplash.com/"))).toBe(true);
+    await userEvent.click(main.getByRole("link", { name: "Balkans 2027" }));
+    expect(screen.getByRole("heading", { name: "Explore trip details" })).toBeTruthy();
   });
   it("features an inclusive active trip before any upcoming trip and opens its details", async () => {
     mocks.trips.mockReturnValue(state([trip("Upcoming", "2099-01-01", "2099-01-15"), trip("Current", today, today)]));

@@ -28,8 +28,10 @@ async function fillSignup() {
 }
 it("lets a first-time guest explore a fictional read-only trip and return without any account or trip mutation", async () => {
   render(<App />);
-  await userEvent.click(await screen.findByRole("link", { name: "Explore trips" }));
-  expect(window.location.pathname).toBe("/demo");
+  await screen.findByRole("heading", { name: "Plan trips around the way you work." });
+  const explore = await screen.findByRole("link", { name: "Explore trips" });
+  expect(explore.getAttribute("href")).toBe("#explore");
+  expect(window.location.pathname).toBe("/");
   expect(localStorage.getItem("onboarding_done")).toBeNull();
   await userEvent.click(screen.getByRole("link", { name: "Balkans 2027" }));
   expect(window.location.pathname).toBe("/demo/balkans-2027");
@@ -50,7 +52,7 @@ it("lets a first-time guest explore a fictional read-only trip and return withou
   expect(fake.queries.filter((query) => query.table === "trips")).toHaveLength(0);
   expect(fake.client.functions.invoke).not.toHaveBeenCalled();
   await userEvent.click(screen.getByRole("link", { name: "Back to home" }));
-  await screen.findByRole("heading", { name: /Plan your next trip/ });
+  await screen.findByRole("heading", { name: /Plan trips around the way you work/ });
 });
 it("uses local cover photos and retains card navigation when an image fails", async () => {
   window.history.replaceState(null, "", "/demo");
@@ -141,10 +143,10 @@ it("offers only two optional introduction steps, supports skip, and leaves retur
   await screen.findByText("2 of 2");
   await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Browse in Explore mode" })));
   await userEvent.click(screen.getByRole("button", { name: "Skip introduction" }));
-  await screen.findByRole("heading", { name: /Plan your next trip/ });
+  await screen.findByRole("heading", { name: /Plan trips around the way you work/ });
   expect(localStorage.getItem("onboarding_done")).toBe("1");
   view.unmount();render(<App />);
-  await screen.findByRole("heading", { name: /Plan your next trip/ });
+  await screen.findByRole("heading", { name: /Plan trips around the way you work/ });
   expect(screen.queryByRole("navigation", { name: "Introduction progress" })).toBeNull();
 });
 it("finishes the introduction in the demo without registration", async () => {
