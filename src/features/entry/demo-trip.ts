@@ -1,5 +1,7 @@
+import type { guestDestinationPhotos } from "./guest-destination-photos";
+
 type DemoStop = Readonly<{
-  slug: string;
+  slug: keyof typeof guestDestinationPhotos;
   destination: string;
   startDate: string;
   endDate: string;

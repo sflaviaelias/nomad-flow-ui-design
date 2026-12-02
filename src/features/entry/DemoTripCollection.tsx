@@ -10,6 +10,8 @@ import {
 } from "@/components/ui/carousel";
 import { homeFocus } from "@/features/home/HomeAction";
 import { tripDuration } from "@/lib/trip-presentation";
+import { GuestDestinationImage, GuestPhotoCredit } from "./GuestDestinationImage";
+import { guestDestinationPhotos } from "./guest-destination-photos";
 import EntryLayout from "./EntryLayout";
 import { demoTripDates, demoTrips } from "./demo-trip";
 
@@ -19,13 +21,13 @@ export default function DemoTripCollection() {
   return (
     <EntryLayout
       wide
-      title="Viagens de exemplo"
-      eyebrow="Demonstração · Somente leitura"
-      description="Explore três roteiros fictícios. Escolha uma viagem para ver suas datas, orçamento e roteiro."
+      title="Explore os roteiros"
+      eyebrow="Roteiros ilustrativos · Somente leitura"
+      description="Escolha uma viagem para conhecer as paradas, as datas e o orçamento."
     >
       <Carousel
         opts={{ align: "start", breakpoints: { [desktop]: { active: false } } }}
-        aria-label="Viagens de exemplo"
+        aria-label="Roteiros de viagem"
       >
         <div className="mb-4 flex justify-end gap-2 lg:hidden">
           <CarouselPrevious
@@ -40,19 +42,21 @@ export default function DemoTripCollection() {
         <CarouselContent className="touch-pan-y py-1 lg:ml-0 lg:grid lg:grid-cols-3 lg:gap-4">
           {demoTrips.map((trip, index) => {
             const { startDate, endDate } = demoTripDates(trip);
+            const photo = guestDestinationPhotos[trip.stops[0].slug];
             return (
               <CarouselItem
                 key={trip.slug}
                 className="basis-[86%] sm:basis-[58%] lg:pl-0"
                 aria-label={`${index + 1} de ${demoTrips.length}`}
               >
-                <Card className="h-full rounded-2xl border-accent/15 bg-cream text-accent">
+                <Card className="flex h-full flex-col overflow-hidden rounded-2xl border-accent/15 bg-background text-accent">
                   <Link
                     to={`/demo/${trip.slug}`}
                     aria-labelledby={`demo-title-${trip.slug}`}
-                    className={`block h-full rounded-2xl hover:bg-white/60 ${homeFocus} focus-visible:outline-offset-[-3px]`}
+                    className={`flex flex-1 flex-col rounded-t-2xl hover:bg-cream ${homeFocus} focus-visible:outline-offset-[-3px]`}
                   >
-                    <CardContent className="flex h-full flex-col gap-4 p-5">
+                    <GuestDestinationImage photo={photo} />
+                    <CardContent className="flex flex-1 flex-col gap-3 p-5">
                       <h2 id={`demo-title-${trip.slug}`} lang="en" className="flex items-start justify-between gap-2 text-xl font-semibold">
                         {trip.title}
                         <ArrowUpRight aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-terra-800" />
@@ -68,6 +72,9 @@ export default function DemoTripCollection() {
                       </p>
                     </CardContent>
                   </Link>
+                  <div className="border-t border-accent/10 px-5 py-3">
+                    <GuestPhotoCredit photo={photo} />
+                  </div>
                 </Card>
               </CarouselItem>
             );
