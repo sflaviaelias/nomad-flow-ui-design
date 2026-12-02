@@ -6,6 +6,8 @@ import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
 import { HomeAction, homeFocus } from "@/features/home/HomeAction";
 import { tripBudget, tripDate, tripDuration } from "@/lib/trip-presentation";
 import EntryLayout from "./EntryLayout";
+import { GuestDestinationImage, GuestPhotoCredit } from "./GuestDestinationImage";
+import { guestDestinationPhotos } from "./guest-destination-photos";
 import { demoTripDates, demoTrips } from "./demo-trip";
 
 function DateRange({ startDate, endDate }: { startDate: string; endDate: string }) {
@@ -31,42 +33,24 @@ export default function DemoTripPage() {
 
   if (!trip || !stop) {
     return (
-      <EntryLayout title="Exemplo não encontrado" description="Escolha um dos roteiros da coleção.">
-        <HomeAction to="/demo">Ver viagens de exemplo</HomeAction>
+      <EntryLayout title="Roteiro não encontrado" description="Escolha um dos roteiros da coleção.">
+        <HomeAction to="/demo">Ver roteiros</HomeAction>
       </EntryLayout>
     );
   }
 
   const { startDate, endDate } = demoTripDates(trip);
   const totalBudget = trip.stops.reduce((total, destination) => total + destination.budget, 0);
+  const photo = guestDestinationPhotos[stop.slug];
 
   return (
-    <EntryLayout
-      title={trip.title}
-      eyebrow="Demonstração · Somente leitura"
-      description={trip.description}
-    >
-      <Link to="/demo" className={`mb-5 inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-semibold ${homeFocus}`}>
-        <ArrowLeft aria-hidden="true" className="h-4 w-4" /> Todas as viagens de exemplo
+    <EntryLayout wide title={trip.title} eyebrow="Roteiro ilustrativo · Somente leitura" description={trip.description}>
+      <Link to="/demo" className={`mb-4 inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-semibold ${homeFocus}`}>
+        <ArrowLeft aria-hidden="true" className="h-4 w-4" /> Todos os roteiros
       </Link>
-      <article aria-label="Viagem de demonstração">
-        <p className="mb-5 rounded-xl bg-cream p-4 text-sm leading-relaxed">
-          <strong>Dados fictícios.</strong> O roteiro, as datas, os valores e as notas são exemplos. Nenhum dado é copiado para sua conta.
-        </p>
-        <h2 className="mb-3 text-lg font-semibold">Resumo da viagem</h2>
-        <dl className="mb-6 grid gap-3 text-sm sm:grid-cols-2">
-          <div>
-            <dt className="font-semibold">{tripDuration(startDate, endDate)}</dt>
-            <dd><DateRange startDate={startDate} endDate={endDate} /></dd>
-          </div>
-          <div>
-            <dt className="font-semibold">Orçamento total fictício</dt>
-            <dd>{tripBudget(totalBudget, trip.currency)}</dd>
-          </div>
-        </dl>
-
+      <article aria-label="Roteiro da viagem">
         {trip.stops.length > 1 && (
-          <nav aria-label="Paradas do roteiro" className="mb-4">
+          <nav aria-label="Paradas do roteiro" className="mb-5">
             <ul className="flex flex-wrap gap-2">
               {trip.stops.map((destination) => (
                 <li key={destination.slug}>
@@ -82,23 +66,48 @@ export default function DemoTripPage() {
             </ul>
           </nav>
         )}
-        <Card className="rounded-2xl border-accent/15 bg-cream text-accent">
-          <CardContent className="space-y-3 p-5 text-sm leading-relaxed">
-            <h2 ref={heading} tabIndex={-1} className="text-xl font-semibold">{stop.destination}</h2>
-            <p><DateRange startDate={stop.startDate} endDate={stop.endDate} /></p>
-            {trip.stops.length > 1 && (
-              <p>Orçamento fictício da parada · {tripBudget(stop.budget, trip.currency)}</p>
-            )}
-            <p><strong>Notas do exemplo.</strong> {stop.notes}</p>
-          </CardContent>
-        </Card>
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)]">
+          <div>
+            <h2 ref={heading} tabIndex={-1} className="mb-3 text-2xl font-semibold tracking-tight">
+              {stop.destination}
+            </h2>
+            <figure>
+              <div className="overflow-hidden rounded-2xl">
+                <GuestDestinationImage key={photo.src} photo={photo} hero />
+              </div>
+              <figcaption className="mt-2"><GuestPhotoCredit photo={photo} /></figcaption>
+            </figure>
+          </div>
+          <div className="space-y-5">
+            <Card className="rounded-2xl border-accent/15 bg-cream text-accent">
+              <CardContent className="space-y-3 p-5 text-sm leading-relaxed">
+                <h3 className="text-lg font-semibold">Nesta parada</h3>
+                <p><DateRange startDate={stop.startDate} endDate={stop.endDate} /></p>
+                {trip.stops.length > 1 && <p>Orçamento da parada · {tripBudget(stop.budget, trip.currency)}</p>}
+                <p>{stop.notes}</p>
+              </CardContent>
+            </Card>
+            <div className="px-1 text-sm leading-relaxed">
+              <h3 className="mb-2 text-lg font-semibold">Resumo da viagem</h3>
+              <dl className="space-y-2">
+                <div>
+                  <dt className="font-semibold">Duração</dt>
+                  <dd>{tripDuration(startDate, endDate)}</dd>
+                  {trip.stops.length > 1 && <dd><DateRange startDate={startDate} endDate={endDate} /></dd>}
+                </div>
+                <div>
+                  <dt className="font-semibold">Orçamento total</dt>
+                  <dd>{tripBudget(totalBudget, trip.currency)}</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
       </article>
       <div className="mt-7 border-t border-accent/15 pt-6">
-        <h2 className="mb-2 text-lg font-semibold">Planeje uma viagem pessoal</h2>
+        <h2 className="mb-2 text-lg font-semibold">Planeje sua própria viagem</h2>
         <p className="mb-4 text-sm leading-relaxed">
-          {user
-            ? "Comece uma viagem pessoal em branco. Este exemplo continua separado dos seus dados."
-            : "Entre ou crie uma conta para planejar e salvar suas próprias viagens."}
+          {user ? "Comece com um roteiro em branco." : "Entre ou crie uma conta para planejar e salvar suas viagens."}
         </p>
         {user ? (
           <HomeAction to="/trip/new">
