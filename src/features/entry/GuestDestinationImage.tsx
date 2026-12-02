@@ -15,7 +15,7 @@ export function GuestDestinationImage({ photo, hero = false }: { photo: GuestDes
       {failed ? (
         <div className="flex flex-col items-center gap-2 p-4 text-center text-sm text-accent">
           <MapPin aria-hidden="true" className="h-6 w-6 text-terra-800" />
-          Foto indisponível
+          Photo unavailable
         </div>
       ) : (
         <img
@@ -39,7 +39,7 @@ export function GuestPhotoCredit({ photo }: { photo: GuestDestinationPhoto }) {
       rel="noopener noreferrer"
       className={`inline-block rounded-sm text-xs text-accent/85 underline decoration-accent/30 underline-offset-2 hover:text-accent ${homeFocus}`}
     >
-      Foto de {photo.photographer} · Unsplash
+      Photo by {photo.photographer} on Unsplash
     </a>
   );
 }

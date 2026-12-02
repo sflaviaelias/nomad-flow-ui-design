@@ -99,7 +99,7 @@ describe("Navegação de criação e detalhes", () => {
     for (const path of ["/trip/new", "/trip/trip-a"]) {
       window.history.replaceState(null, "", path);
       const view = render(<App />);
-      await screen.findByRole("heading", { name: "Bem-vindo" });
+      await screen.findByRole("heading", { name: "Welcome to Go Nomad" });
       expect(window.location.pathname).toBe("/auth/access");
       expect(screen.queryByLabelText("Destino")).toBeNull();
       view.unmount();

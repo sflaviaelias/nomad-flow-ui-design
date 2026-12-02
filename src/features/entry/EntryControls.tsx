@@ -14,7 +14,7 @@ export function EntryError({ message, id }: { message: string | null; id: string
 export function EntryAlternatives({ signup = false }: { signup?: boolean }) {
   const { state } = useLocation();
   return <div className="mt-6 space-y-3 border-t border-accent/15 pt-5 text-sm">
-    <Link to={signup ? "/auth/signup" : "/auth/login"} state={state} className={`flex min-h-11 items-center rounded-lg font-semibold underline underline-offset-4 ${homeFocus}`}>{signup ? "Criar conta" : "Já tem conta? Entrar"}</Link>
-    <Link to="/demo" className={`flex min-h-11 items-center rounded-lg text-accent/85 ${homeFocus}`}>Explorar como convidado · sem cadastro</Link>
+    <Link to={signup ? "/auth/signup" : "/auth/login"} state={state} className={`flex min-h-11 items-center rounded-lg font-semibold underline underline-offset-4 ${homeFocus}`}>{signup ? "Create an account" : "Already have an account? Sign in"}</Link>
+    <Link to="/demo" className={`flex min-h-11 items-center rounded-lg text-accent/85 ${homeFocus}`}>Explore trips</Link>
   </div>;
 }

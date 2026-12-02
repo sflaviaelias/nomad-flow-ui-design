@@ -27,10 +27,10 @@ export default function ConfirmEmailPage() {
     return () => { active = false; };
   }, []);
   return <main className="max-w-md mx-auto p-6 space-y-4">
-    <h1 className="text-xl font-semibold">Confirmação de e-mail</h1>
-    {state === "loading" ? <p role="status">Validando seu link...</p>
-      : state === "ready" ? <><p>E-mail confirmado. Sua sessão está ativa.</p><Link to="/trips">Acessar minhas viagens</Link></>
-      : <p role="alert">Não foi possível validar o link. Ele pode ter expirado ou já ter sido usado. Se já confirmou seu e-mail, entre com sua senha.</p>}
-    <Link className="block underline" to="/auth/login">Entrar com e-mail e senha</Link>
+    <h1 className="text-xl font-semibold">Email confirmation</h1>
+    {state === "loading" ? <p role="status">Checking your link…</p>
+      : state === "ready" ? <><p>Your email is confirmed. You’re signed in.</p><Link to="/trips">Go to my trips</Link></>
+      : <p role="alert">This link may have expired or already been used. If you’ve confirmed your email, sign in with your password.</p>}
+    <Link className="block underline" to="/auth/login">Sign in with email and password</Link>
   </main>;
 }

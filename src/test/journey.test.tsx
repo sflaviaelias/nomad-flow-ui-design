@@ -23,27 +23,27 @@ describe("Jornada React com Supabase simulado", () => {
   it("cadastro pendente, confirmação, login, gravação única, logout e recuperação após novo login", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.type(screen.getByLabelText("Nome Completo"), "Ana");
-    await user.type(screen.getByLabelText("E-mail"), "ana@example.test");
-    await user.type(screen.getByLabelText("Senha", { exact: true }), "Senha!123");
-    await user.type(screen.getByLabelText("Confirmar Senha"), "Senha!123");
-    fireEvent.change(screen.getByLabelText("Data de Nascimento"), { target: { value: "1990-05-20" } });
+    await user.type(screen.getByLabelText("Full name"), "Ana");
+    await user.type(screen.getByLabelText("Email"), "ana@example.test");
+    await user.type(screen.getByLabelText("Password", { exact: true }), "Senha!123");
+    await user.type(screen.getByLabelText("Confirm password"), "Senha!123");
+    fireEvent.change(screen.getByLabelText("Date of birth"), { target: { value: "1990-05-20" } });
     await user.selectOptions(screen.getByRole("combobox"), "BR");
-    await user.click(screen.getByRole("checkbox", { name: "Trabalhador Remoto" }));
-    await user.click(screen.getByRole("button", { name: "Criar Conta" }));
-    await screen.findByRole("heading", { name: "Confira seu e-mail" });
+    await user.click(screen.getByRole("checkbox", { name: "Remote worker" }));
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+    await screen.findByRole("heading", { name: "Check your email" });
     expect(fake.client.auth.signUp.mock.calls[0][0]).toMatchObject({ options: { emailRedirectTo: `${window.location.origin}/auth/confirm` } });
-    await user.click(screen.getByRole("link", { name: "Já confirmei: entrar" }));
+    await user.click(screen.getByRole("link", { name: "Sign in after confirming" }));
     async function enter() {
-      await user.type(screen.getByLabelText("E-mail"), "ana@example.test");
-      await user.type(screen.getByLabelText("Senha"), "Senha!123");
-      await user.click(screen.getByRole("button", { name: "Entrar no GoNomad" }));
+      await user.type(screen.getByLabelText("Email"), "ana@example.test");
+      await user.type(screen.getByLabelText("Password"), "Senha!123");
+      await user.click(screen.getByRole("button", { name: "Sign in" }));
     }
     await enter();
-    expect((await screen.findByRole("alert")).textContent).toContain("Confirme seu e-mail");
+    expect((await screen.findByRole("alert")).textContent).toContain("Confirm your email");
     // Representa a confirmação pelo servidor de e-mail, sem efetuar login automático.
     fake.confirm("ana@example.test");
-    await user.click(screen.getByRole("button", { name: "Entrar no GoNomad" }));
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
     await screen.findByRole("heading", { name: "Minhas viagens" });
     await screen.findByText("Nenhuma viagem salva. Crie sua primeira viagem.");
     await user.click(screen.getByRole("link", { name: "Criar viagem" }));
@@ -64,9 +64,9 @@ describe("Jornada React com Supabase simulado", () => {
     expect(fake.client.functions.invoke).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Voltar para Minhas viagens" }));
     await user.click(screen.getByRole("button", { name: "Sair da conta" }));
-    await screen.findByRole("heading", { name: "Bem-vindo" });
+    await screen.findByRole("heading", { name: "Welcome to Go Nomad" });
     expect(screen.queryByText("Porto")).toBeNull();
-    await user.click(screen.getByRole("link", { name: /Já tem conta/ }));
+    await user.click(screen.getByRole("link", { name: /Sign in/ }));
     await enter();
     await user.click(await screen.findByRole("link", { name: "Porto" }));
     await screen.findByRole("heading", { name: "Porto" });
@@ -78,14 +78,14 @@ describe("Jornada React com Supabase simulado", () => {
     fake.register();
     window.history.replaceState(null, "", "/auth/confirm#access_token=ficticio");
     render(<App />);
-    expect((await screen.findByText("E-mail confirmado. Sua sessão está ativa.")).textContent).toContain("confirmado");
+    expect((await screen.findByText("Your email is confirmed. You’re signed in.")).textContent).toContain("confirmed");
     expect(window.location.hash).toBe("");
   });
 
   it("link de confirmação inválido apresenta erro e remove parâmetros", async () => {
     window.history.replaceState(null, "", "/auth/confirm?error=access_denied#token=ficticio");
     render(<App />);
-    expect((await screen.findByRole("alert")).textContent).toContain("Não foi possível validar");
+    expect((await screen.findByRole("alert")).textContent).toContain("This link may have expired");
     expect(window.location.search + window.location.hash).toBe("");
   });
 

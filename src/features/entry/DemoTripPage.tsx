@@ -13,9 +13,9 @@ import { demoTripDates, demoTrips } from "./demo-trip";
 function DateRange({ startDate, endDate }: { startDate: string; endDate: string }) {
   return (
     <>
-      <time dateTime={startDate}>{tripDate(startDate)}</time>
-      {" a "}
-      <time dateTime={endDate}>{tripDate(endDate)}</time>
+      <time dateTime={startDate}>{tripDate(startDate, "en-US")}</time>
+      {" to "}
+      <time dateTime={endDate}>{tripDate(endDate, "en-US")}</time>
     </>
   );
 }
@@ -33,8 +33,8 @@ export default function DemoTripPage() {
 
   if (!trip || !stop) {
     return (
-      <EntryLayout title="Roteiro não encontrado" description="Escolha um dos roteiros da coleção.">
-        <HomeAction to="/demo">Ver roteiros</HomeAction>
+      <EntryLayout title="Trip not found" description="Choose another itinerary to keep exploring.">
+        <HomeAction to="/demo">Explore trips</HomeAction>
       </EntryLayout>
     );
   }
@@ -44,13 +44,13 @@ export default function DemoTripPage() {
   const photo = guestDestinationPhotos[stop.slug];
 
   return (
-    <EntryLayout wide title={trip.title} eyebrow="Roteiro ilustrativo · Somente leitura" description={trip.description}>
+    <EntryLayout wide title={trip.title} eyebrow="Explore mode" description={`${trip.description} This itinerary is illustrative and read-only.`}>
       <Link to="/demo" className={`mb-4 inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-semibold ${homeFocus}`}>
-        <ArrowLeft aria-hidden="true" className="h-4 w-4" /> Todos os roteiros
+        <ArrowLeft aria-hidden="true" className="h-4 w-4" /> All itineraries
       </Link>
-      <article aria-label="Roteiro da viagem">
+      <article aria-label="Trip itinerary">
         {trip.stops.length > 1 && (
-          <nav aria-label="Paradas do roteiro" className="mb-5">
+          <nav aria-label="Trip stops" className="mb-5">
             <ul className="flex flex-wrap gap-2">
               {trip.stops.map((destination) => (
                 <li key={destination.slug}>
@@ -81,23 +81,23 @@ export default function DemoTripPage() {
           <div className="space-y-5">
             <Card className="rounded-2xl border-accent/15 bg-cream text-accent">
               <CardContent className="space-y-3 p-5 text-sm leading-relaxed">
-                <h3 className="text-lg font-semibold">Nesta parada</h3>
+                <h3 className="text-lg font-semibold">During your stay</h3>
                 <p><DateRange startDate={stop.startDate} endDate={stop.endDate} /></p>
-                {trip.stops.length > 1 && <p>Orçamento da parada · {tripBudget(stop.budget, trip.currency)}</p>}
+                {trip.stops.length > 1 && <p>Stop budget · {tripBudget(stop.budget, trip.currency, "en-US")}</p>}
                 <p>{stop.notes}</p>
               </CardContent>
             </Card>
             <div className="px-1 text-sm leading-relaxed">
-              <h3 className="mb-2 text-lg font-semibold">Resumo da viagem</h3>
+              <h3 className="mb-2 text-lg font-semibold">Trip overview</h3>
               <dl className="space-y-2">
                 <div>
-                  <dt className="font-semibold">Duração</dt>
-                  <dd>{tripDuration(startDate, endDate)}</dd>
+                  <dt className="font-semibold">Duration</dt>
+                  <dd>{tripDuration(startDate, endDate, "en-US")}</dd>
                   {trip.stops.length > 1 && <dd><DateRange startDate={startDate} endDate={endDate} /></dd>}
                 </div>
                 <div>
-                  <dt className="font-semibold">Orçamento total</dt>
-                  <dd>{tripBudget(totalBudget, trip.currency)}</dd>
+                  <dt className="font-semibold">Total budget</dt>
+                  <dd>{tripBudget(totalBudget, trip.currency, "en-US")}</dd>
                 </div>
               </dl>
             </div>
@@ -105,18 +105,18 @@ export default function DemoTripPage() {
         </div>
       </article>
       <div className="mt-7 border-t border-accent/15 pt-6">
-        <h2 className="mb-2 text-lg font-semibold">Planeje sua própria viagem</h2>
+        <h2 className="mb-2 text-lg font-semibold">Plan your own trip</h2>
         <p className="mb-4 text-sm leading-relaxed">
-          {user ? "Comece com um roteiro em branco." : "Entre ou crie uma conta para planejar e salvar suas viagens."}
+          {user ? "Start with a blank itinerary." : "Sign in or create an account to plan and save your trips."}
         </p>
         {user ? (
           <HomeAction to="/trip/new">
-            Criar uma viagem pessoal <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+            Create a trip <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
           </HomeAction>
         ) : (
           <div className="flex flex-wrap gap-3">
-            <HomeAction to="/auth/signup" state={{ from: { pathname: "/trip/new" } }}>Criar conta</HomeAction>
-            <HomeAction secondary to="/auth/login" state={{ from: { pathname: "/trip/new" } }}>Entrar</HomeAction>
+            <HomeAction to="/auth/signup" state={{ from: { pathname: "/trip/new" } }}>Create an account</HomeAction>
+            <HomeAction secondary to="/auth/login" state={{ from: { pathname: "/trip/new" } }}>Sign in</HomeAction>
           </div>
         )}
       </div>

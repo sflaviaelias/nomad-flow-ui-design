@@ -22,7 +22,7 @@ export const demoTrips: readonly DemoTrip[] = [
   {
     slug: "balkans-2027",
     title: "Balkans 2027",
-    description: "Três cidades e um roteiro em etapas pelos Bálcãs.",
+    description: "An 18-day route through three Balkan capitals.",
     currency: "EUR",
     stops: [
       {
@@ -31,7 +31,7 @@ export const demoTrips: readonly DemoTrip[] = [
         startDate: "2027-05-03",
         endDate: "2027-05-08",
         budget: 480,
-        notes: "Reservar as primeiras manhãs para trabalho e deixar uma tarde livre para caminhar às margens do Danúbio.",
+        notes: "Set aside the first few mornings for work and keep an afternoon free for a walk along the Danube.",
       },
       {
         slug: "sarajevo",
@@ -39,7 +39,7 @@ export const demoTrips: readonly DemoTrip[] = [
         startDate: "2027-05-09",
         endDate: "2027-05-14",
         budget: 420,
-        notes: "Deixar o dia da chegada livre e dedicar uma tarde a passear pelo centro histórico.",
+        notes: "Keep arrival day open and spend an afternoon exploring the old town.",
       },
       {
         slug: "tirana",
@@ -47,14 +47,14 @@ export const demoTrips: readonly DemoTrip[] = [
         startDate: "2027-05-15",
         endDate: "2027-05-20",
         budget: 450,
-        notes: "Encerrar a viagem com tempo para visitar um museu e rever as anotações do roteiro.",
+        notes: "Leave time for a museum visit and a quiet afternoon before heading home.",
       },
     ],
   },
   {
     slug: "one-month-in-lisbon",
     title: "One Month in Lisbon",
-    description: "Um mês em uma só cidade, com tempo para criar uma rotina.",
+    description: "A month in Lisbon with time to settle into a routine.",
     currency: "EUR",
     stops: [
       {
@@ -63,14 +63,14 @@ export const demoTrips: readonly DemoTrip[] = [
         startDate: "2027-06-01",
         endDate: "2027-06-30",
         budget: 2100,
-        notes: "Ficar no mesmo bairro durante todo o mês, fazer compras a pé e reservar uma tarde por semana para conhecer outro bairro.",
+        notes: "Stay in one neighborhood, walk to the local shops, and set aside an afternoon each week to explore a different part of Lisbon.",
       },
     ],
   },
   {
     slug: "mexico-work-and-culture",
     title: "Mexico: Work and Culture",
-    description: "Uma viagem que alterna trabalho remoto e tempo para explorar.",
+    description: "A workation split between Mexico City and Oaxaca.",
     currency: "MXN",
     stops: [
       {
@@ -79,7 +79,7 @@ export const demoTrips: readonly DemoTrip[] = [
         startDate: "2027-09-06",
         endDate: "2027-09-17",
         budget: 16500,
-        notes: "Concentrar reuniões durante a semana e reservar o fim de semana para museus e mercados.",
+        notes: "Schedule meetings on weekdays and keep the weekend open for museums and markets.",
       },
       {
         slug: "oaxaca",
@@ -87,7 +87,7 @@ export const demoTrips: readonly DemoTrip[] = [
         startDate: "2027-09-18",
         endDate: "2027-09-26",
         budget: 10500,
-        notes: "Manter as manhãs úteis para trabalho e deixar as tardes livres para conhecer a culinária local.",
+        notes: "Work on weekday mornings and leave afternoons free to explore Oaxaca’s food scene.",
       },
     ],
   },
