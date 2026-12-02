@@ -1,3 +1,4 @@
+import i18n from "@/i18n/config";
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { useQueryClient } from "@tanstack/react-query";
@@ -60,7 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { error: failure } = await supabase.auth.signOut({ scope: "local" });
       if (failure) throw failure;
     } catch {
-      toast({ title: "Sessão local encerrada", description: "Não foi possível confirmar a revogação no servidor. Seus dados locais foram removidos." });
+      toast({ title: i18n.t("auth.signOutWarning"), description: i18n.t("auth.signOutWarningDetails") });
     } finally {
       clearLocalAuth();
       setError(null);

@@ -1,13 +1,15 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
-import { deleteTrip, type Trip } from "@/lib/trips";
+import { deleteTrip, TripError, type Trip } from "@/lib/trips";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogTitle,
   AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
 
 export default function DeleteTripButton({ trip }: { trip: Trip }) {
+  const { t } = useTranslation();
   const { user } = useSupabaseAuth();
   const cache = useQueryClient();
   const navigate = useNavigate();
@@ -37,7 +39,7 @@ export default function DeleteTripButton({ trip }: { trip: Trip }) {
       navigate("/trips", { replace: true });
       void cache.invalidateQueries({ queryKey: ["trips", user.id] });
     } catch (failure) {
-      if (active.current) setError(failure instanceof Error ? failure.message : "Não foi possível excluir. Tente novamente.");
+      if (active.current) setError(failure instanceof TripError ? `trips.${failure.code}` : "trips.deleteFailed");
     } finally {
       locked.current = false;
       if (active.current) setDeleting(false);
@@ -47,17 +49,17 @@ export default function DeleteTripButton({ trip }: { trip: Trip }) {
   return <AlertDialog open={open} onOpenChange={(next) => {
     if (!locked.current) { setOpen(next); setError(null); }
   }}>
-    <AlertDialogTrigger asChild><Button variant="outline" className="mb-4 ml-2">Excluir viagem</Button></AlertDialogTrigger>
+    <AlertDialogTrigger asChild><Button variant="outline" className="mb-4 ml-2">{t("trips.deleteTrip")}</Button></AlertDialogTrigger>
     <AlertDialogContent aria-busy={deleting}>
-      <AlertDialogTitle>Excluir a viagem para {trip.destination}?</AlertDialogTitle>
+      <AlertDialogTitle>{t("trips.deleteTitle", { destination: trip.destination })}</AlertDialogTitle>
       <AlertDialogDescription>
-        A viagem para {trip.destination}, suas despesas e sua capa serão removidas. Esta ação não pode ser desfeita.
+        {t("trips.deleteDescription", { destination: trip.destination })}
       </AlertDialogDescription>
-      {error && <p role="alert">{error}</p>}
-      {deleting && <p role="status">Excluindo viagem...</p>}
+      {error && <p role="alert">{t(error)}</p>}
+      {deleting && <p role="status">{t("trips.deletingTrip")}</p>}
       <AlertDialogFooter>
-        <AlertDialogCancel disabled={deleting}>Cancelar</AlertDialogCancel>
-        <Button variant="destructive" disabled={deleting} onClick={() => void confirm()}>Confirmar exclusão</Button>
+        <AlertDialogCancel disabled={deleting}>{t("trips.cancel")}</AlertDialogCancel>
+        <Button variant="destructive" disabled={deleting} onClick={() => void confirm()}>{t("trips.confirmDeletion")}</Button>
       </AlertDialogFooter>
     </AlertDialogContent>
   </AlertDialog>;

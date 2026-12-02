@@ -17,7 +17,7 @@ beforeEach(() => { fake.reset(); window.history.replaceState(null, "", "/trip/ne
 describe("Navegação de criação e detalhes", () => {
   it("entrada direta na criação: botão acessível de 44px volta à Home sem histórico", async () => {
     fake.register(); render(<App />);
-    const back = await screen.findByRole("button", { name: "Voltar para Home" });
+    const back = await screen.findByRole("button", { name: "Back to home" });
     expect(back.getAttribute("type")).toBe("button");
     expect(back.style.minHeight).toBe("44px");
     expect(back.style.minWidth).toBe("44px");
@@ -28,26 +28,26 @@ describe("Navegação de criação e detalhes", () => {
   it("Home é o destino mesmo vindo de Minhas viagens; teclado mantém o rascunho", async () => {
     fake.register(); window.history.replaceState(null, "", "/trips");
     const user = userEvent.setup(); render(<App />);
-    await user.click(await screen.findByRole("link", { name: "Criar viagem" }));
-    await user.type(screen.getByLabelText("Destino"), "Albânia");
-    const back = screen.getByRole("button", { name: "Voltar para Home" });
+    await user.click(await screen.findByRole("link", { name: "Create a trip" }));
+    await user.type(screen.getByLabelText("Destination"), "Albânia");
+    const back = screen.getByRole("button", { name: "Back to home" });
     back.focus(); await user.keyboard("{Enter}");
     await screen.findByRole("heading", { name: "Home" });
     expect(window.location.pathname).toBe("/");
     expect(readTripDraft("user-1").destination).toBe("Albânia");
     expect(fake.insert).not.toHaveBeenCalled();
     act(() => window.history.back());
-    expect((await screen.findByLabelText("Destino") as HTMLInputElement).value).toBe("Albânia");
+    expect((await screen.findByLabelText("Destination") as HTMLInputElement).value).toBe("Albânia");
   });
   it("sair pelo link da criação e reabrir restaura todos os campos sem gravar no banco", async () => {
     fake.register(); const user = userEvent.setup(); render(<App />);
-    await user.type(await screen.findByLabelText("Destino"), "Albânia");
-    fireEvent.change(screen.getByLabelText("Início"), { target: { value: "2030-05-01" } });
-    fireEvent.change(screen.getByLabelText("Término"), { target: { value: "2030-05-12" } });
-    await user.type(screen.getByLabelText(/Orçamento/), "4500");
-    await user.click(screen.getByRole("link", { name: "Minhas viagens" }));
-    await user.click(await screen.findByRole("link", { name: "Criar viagem" }));
-    for (const [label, expected] of [["Destino", "Albânia"], ["Início", "2030-05-01"], ["Término", "2030-05-12"], [/Orçamento/, "4500"]] as const) {
+    await user.type(await screen.findByLabelText("Destination"), "Albânia");
+    fireEvent.change(screen.getByLabelText("Start date"), { target: { value: "2030-05-01" } });
+    fireEvent.change(screen.getByLabelText("End date"), { target: { value: "2030-05-12" } });
+    await user.type(screen.getByLabelText(/Budget/), "4500");
+    await user.click(screen.getByRole("link", { name: "My trips" }));
+    await user.click(await screen.findByRole("link", { name: "Create a trip" }));
+    for (const [label, expected] of [["Destination", "Albânia"], ["Start date", "2030-05-01"], ["End date", "2030-05-12"], [/Budget/, "4500"]] as const) {
       expect((screen.getByLabelText(label) as HTMLInputElement).value).toBe(expected);
     }
     expect(fake.insert).not.toHaveBeenCalled();
@@ -56,28 +56,28 @@ describe("Navegação de criação e detalhes", () => {
     fake.register(); await createTrip("user-1", saved, "trip-a");
     window.history.replaceState(null, "", "/trip/trip-a"); render(<App />);
     await screen.findByRole("heading", { name: "Albânia" });
-    expect(screen.getAllByRole("button", { name: "Voltar para Minhas viagens" })).toHaveLength(1);
-    expect(screen.queryByRole("link", { name: "Minhas viagens" })).toBeNull();
-    expect(screen.getByText("Foto do destino indisponível")).toBeTruthy();
-    expect(screen.getByText(/4.500,00/)).toBeTruthy();
-    const back = screen.getByRole("button", { name: "Voltar para Minhas viagens" });
+    expect(screen.getAllByRole("button", { name: "Back to My trips" })).toHaveLength(1);
+    expect(screen.queryByRole("link", { name: "My trips" })).toBeNull();
+    expect(screen.getByText("Destination photo unavailable")).toBeTruthy();
+    expect(screen.getByText(/4,500.00/)).toBeTruthy();
+    const back = screen.getByRole("button", { name: "Back to My trips" });
     back.focus(); await userEvent.keyboard(" ");
-    await screen.findByRole("heading", { name: "Minhas viagens" });
+    await screen.findByRole("heading", { name: "My trips" });
     expect(window.location.pathname).toBe("/trips");
     expect(fake.rows).toHaveLength(1);
   });
   it("após salvar, limpa o rascunho e browser back retorna à lista, sem reenviar criação", async () => {
     fake.register(); window.history.replaceState(null, "", "/trips");
     const user = userEvent.setup(); render(<App />);
-    await user.click(await screen.findByRole("link", { name: "Criar viagem" }));
-    await user.type(screen.getByLabelText("Destino"), "Albânia");
-    fireEvent.change(screen.getByLabelText("Início"), { target: { value: "2030-05-01" } });
-    fireEvent.change(screen.getByLabelText("Término"), { target: { value: "2030-05-12" } });
-    await user.click(screen.getByRole("button", { name: "Salvar viagem" }));
+    await user.click(await screen.findByRole("link", { name: "Create a trip" }));
+    await user.type(screen.getByLabelText("Destination"), "Albânia");
+    fireEvent.change(screen.getByLabelText("Start date"), { target: { value: "2030-05-01" } });
+    fireEvent.change(screen.getByLabelText("End date"), { target: { value: "2030-05-12" } });
+    await user.click(screen.getByRole("button", { name: "Save trip" }));
     await screen.findByRole("heading", { name: "Albânia" });
     expect(sessionStorage.getItem(`${TRIP_DRAFT_PREFIX}user-1`)).toBeNull();
     act(() => window.history.back());
-    await screen.findByRole("heading", { name: "Minhas viagens" });
+    await screen.findByRole("heading", { name: "My trips" });
     expect(window.location.pathname).toBe("/trips");
     expect(fake.insert).toHaveBeenCalledTimes(1);
   });
@@ -91,9 +91,9 @@ describe("Navegação de criação e detalhes", () => {
   });
   it("viagem inexistente ou excluída mantém um retorno funcional à lista", async () => {
     fake.register(); window.history.replaceState(null, "", "/trip/excluida"); render(<App />);
-    await screen.findByText("Viagem não encontrada ou indisponível para esta conta.");
-    await userEvent.click(screen.getByRole("button", { name: "Voltar para Minhas viagens" }));
-    await screen.findByRole("heading", { name: "Minhas viagens" });
+    await screen.findByText("This trip couldn’t be found or is unavailable to this account.");
+    await userEvent.click(screen.getByRole("button", { name: "Back to My trips" }));
+    await screen.findByRole("heading", { name: "My trips" });
   });
   it("URLs diretas de criação e detalhes continuam protegidas sem sessão", async () => {
     for (const path of ["/trip/new", "/trip/trip-a"]) {
@@ -101,7 +101,7 @@ describe("Navegação de criação e detalhes", () => {
       const view = render(<App />);
       await screen.findByRole("heading", { name: "Welcome to Go Nomad" });
       expect(window.location.pathname).toBe("/auth/access");
-      expect(screen.queryByLabelText("Destino")).toBeNull();
+      expect(screen.queryByLabelText("Destination")).toBeNull();
       view.unmount();
     }
   });

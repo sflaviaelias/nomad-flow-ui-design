@@ -30,26 +30,16 @@ import RequireAuth from "./features/auth/RequireAuth";
 import GuestOrAuthRoute from "./features/auth/GuestOrAuthRoute";
 import PoliciesPage from "./pages/PoliciesPage";
 import SettingsPage from "./pages/SettingsPage";
-import "./i18n/config";
+import LanguageProvider from "@/i18n/LanguageProvider";
 
-import { useEffect } from "react";
-import i18n from "@/i18n/config";
 import { useOnboardingFlow } from "@/hooks/useOnboardingFlow";
-import { supabase } from "@/integrations/supabase/client";
 import { AuthProvider } from "@/contexts/AuthProvider";
-import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
 import ConfirmEmailPage from "@/features/auth/ConfirmEmailPage";
 import TripDetailsPage from "@/pages/TripDetailsPage";
 import DemoTripCollection from "@/features/entry/DemoTripCollection";
 import DemoTripPage from "@/features/entry/DemoTripPage";
 
 const queryClient = new QueryClient();
-
-function getInitialLanguage() {
-  const saved = localStorage.getItem("language");
-  if (saved) return saved;
-  return "en-US";
-}
 
 function AppWrapper() {
   const onboarding = useOnboardingFlow();
@@ -201,29 +191,13 @@ function AppWrapper() {
   );
 }
 
-function UserLanguage() {
-  const { user } = useSupabaseAuth();
-  useEffect(() => {
-    let active = true;
-    void i18n.changeLanguage(getInitialLanguage());
-    if (user) {
-      supabase.from("profiles").select("preferences").eq("id", user.id).maybeSingle().then(({ data }) => {
-        const prefs = data?.preferences;
-        if (active && prefs && typeof prefs === "object" && !Array.isArray(prefs) && typeof prefs.language === "string") {
-          void i18n.changeLanguage(prefs.language);
-          localStorage.setItem("language", prefs.language);
-        }
-      });
-    }
-    return () => { active = false; };
-  }, [user]);
-  return null;
-}
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
-      <Toaster /><Sonner />
-      <BrowserRouter><UserLanguage /><AppWrapper /></BrowserRouter>
+      <LanguageProvider>
+        <Toaster /><Sonner />
+        <BrowserRouter><AppWrapper /></BrowserRouter>
+      </LanguageProvider>
     </AuthProvider>
   </QueryClientProvider>
 );

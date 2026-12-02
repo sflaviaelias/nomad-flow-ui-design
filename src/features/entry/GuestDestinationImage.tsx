@@ -1,10 +1,12 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { MapPin } from "lucide-react";
 import { homeFocus } from "@/features/home/HomeAction";
 import { cn } from "@/lib/utils";
 import type { GuestDestinationPhoto } from "./guest-destination-photos";
 
-export function GuestDestinationImage({ photo, hero = false }: { photo: GuestDestinationPhoto; hero?: boolean }) {
+export function GuestDestinationImage({ photo, alt = "", hero = false }: { photo: GuestDestinationPhoto; alt?: string; hero?: boolean }) {
+  const { t } = useTranslation();
   const [failed, setFailed] = useState(false);
 
   return (
@@ -14,13 +16,11 @@ export function GuestDestinationImage({ photo, hero = false }: { photo: GuestDes
     )}>
       {failed ? (
         <div className="flex flex-col items-center gap-2 p-4 text-center text-sm text-accent">
-          <MapPin aria-hidden="true" className="h-6 w-6 text-terra-800" />
-          Photo unavailable
-        </div>
+          <MapPin aria-hidden="true" className="h-6 w-6 text-terra-800" />{t("explore.photoUnavailable")}</div>
       ) : (
         <img
           src={photo.src}
-          alt={hero ? photo.alt : ""}
+          alt={alt}
           loading={hero ? "eager" : "lazy"}
           decoding="async"
           onError={() => setFailed(true)}
@@ -32,6 +32,7 @@ export function GuestDestinationImage({ photo, hero = false }: { photo: GuestDes
 }
 
 export function GuestPhotoCredit({ photo }: { photo: GuestDestinationPhoto }) {
+  const { t } = useTranslation();
   return (
     <a
       href={photo.sourceUrl}
@@ -39,7 +40,7 @@ export function GuestPhotoCredit({ photo }: { photo: GuestDestinationPhoto }) {
       rel="noopener noreferrer"
       className={`inline-block rounded-sm text-xs text-accent/85 underline decoration-accent/30 underline-offset-2 hover:text-accent ${homeFocus}`}
     >
-      Photo by {photo.photographer} on Unsplash
+      {t("explore.photoCredit", { photographer: photo.photographer })}
     </a>
   );
 }

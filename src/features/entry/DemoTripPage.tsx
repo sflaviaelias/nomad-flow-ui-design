@@ -1,3 +1,5 @@
+import { DEFAULT_LANGUAGE, supportedLanguage } from "@/i18n/language";
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef } from "react";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
@@ -11,16 +13,20 @@ import { guestDestinationPhotos } from "./guest-destination-photos";
 import { demoTripDates, demoTrips } from "./demo-trip";
 
 function DateRange({ startDate, endDate }: { startDate: string; endDate: string }) {
+  const { t, i18n } = useTranslation();
+  const locale = supportedLanguage(i18n.language) ?? DEFAULT_LANGUAGE;
   return (
     <>
-      <time dateTime={startDate}>{tripDate(startDate, "en-US")}</time>
-      {" to "}
-      <time dateTime={endDate}>{tripDate(endDate, "en-US")}</time>
+      <time dateTime={startDate}>{tripDate(startDate, locale)}</time>
+      {" "}{t("common.dateTo")}{" "}
+      <time dateTime={endDate}>{tripDate(endDate, locale)}</time>
     </>
   );
 }
 
 export default function DemoTripPage() {
+  const { t, i18n } = useTranslation();
+  const locale = supportedLanguage(i18n.language) ?? DEFAULT_LANGUAGE;
   const { slug, stopSlug } = useParams();
   const { user } = useSupabaseAuth();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -33,8 +39,8 @@ export default function DemoTripPage() {
 
   if (!trip || !stop) {
     return (
-      <EntryLayout title="Trip not found" description="Choose another itinerary to keep exploring.">
-        <HomeAction to="/demo">Explore trips</HomeAction>
+      <EntryLayout title={t("explore.tripNotFound")} description={t("explore.chooseAnotherItineraryToKeepExploring")}>
+        <HomeAction to="/demo">{t("common.exploreTrips")}</HomeAction>
       </EntryLayout>
     );
   }
@@ -44,13 +50,12 @@ export default function DemoTripPage() {
   const photo = guestDestinationPhotos[stop.slug];
 
   return (
-    <EntryLayout wide title={trip.title} eyebrow="Explore mode" description={`${trip.description} This itinerary is illustrative and read-only.`}>
+    <EntryLayout wide title={t(`explore.itineraries.${trip.slug}.title`)} eyebrow={t("explore.exploreMode")} description={`${t(`explore.itineraries.${trip.slug}.description`)} ${t("explore.illustrativeNotice")}`}>
       <Link to="/demo" className={`mb-4 inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-semibold ${homeFocus}`}>
-        <ArrowLeft aria-hidden="true" className="h-4 w-4" /> All itineraries
-      </Link>
-      <article aria-label="Trip itinerary">
+        <ArrowLeft aria-hidden="true" className="h-4 w-4" />{t("explore.allItineraries")}</Link>
+      <article aria-label={t("explore.tripItinerary")}>
         {trip.stops.length > 1 && (
-          <nav aria-label="Trip stops" className="mb-5">
+          <nav aria-label={t("explore.tripStops")} className="mb-5">
             <ul className="flex flex-wrap gap-2">
               {trip.stops.map((destination) => (
                 <li key={destination.slug}>
@@ -59,7 +64,7 @@ export default function DemoTripPage() {
                     aria-current={destination === stop ? "page" : undefined}
                     className={`inline-flex min-h-11 items-center rounded-xl border border-accent/30 px-3 text-sm font-medium ${homeFocus} ${destination === stop ? "bg-accent text-white" : "hover:bg-cream"}`}
                   >
-                    {destination.destination}
+                    {t(`explore.stops.${destination.slug}.city`)}
                   </Link>
                 </li>
               ))}
@@ -69,11 +74,11 @@ export default function DemoTripPage() {
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)]">
           <div>
             <h2 ref={heading} tabIndex={-1} className="mb-3 text-2xl font-semibold tracking-tight">
-              {stop.destination}
+              {t(`explore.stops.${stop.slug}.city`)}
             </h2>
             <figure>
               <div className="overflow-hidden rounded-2xl">
-                <GuestDestinationImage key={photo.src} photo={photo} hero />
+                <GuestDestinationImage key={photo.src} photo={photo} alt={t(`explore.stops.${stop.slug}.photoAlt`)} hero />
               </div>
               <figcaption className="mt-2"><GuestPhotoCredit photo={photo} /></figcaption>
             </figure>
@@ -81,23 +86,23 @@ export default function DemoTripPage() {
           <div className="space-y-5">
             <Card className="rounded-2xl border-accent/15 bg-cream text-accent">
               <CardContent className="space-y-3 p-5 text-sm leading-relaxed">
-                <h3 className="text-lg font-semibold">During your stay</h3>
+                <h3 className="text-lg font-semibold">{t("explore.duringYourStay")}</h3>
                 <p><DateRange startDate={stop.startDate} endDate={stop.endDate} /></p>
-                {trip.stops.length > 1 && <p>Stop budget · {tripBudget(stop.budget, trip.currency, "en-US")}</p>}
-                <p>{stop.notes}</p>
+                {trip.stops.length > 1 && <p>{t("explore.stopBudget", { amount: tripBudget(stop.budget, trip.currency, locale) })}</p>}
+                <p>{t(`explore.stops.${stop.slug}.notes`)}</p>
               </CardContent>
             </Card>
             <div className="px-1 text-sm leading-relaxed">
-              <h3 className="mb-2 text-lg font-semibold">Trip overview</h3>
+              <h3 className="mb-2 text-lg font-semibold">{t("explore.tripOverview")}</h3>
               <dl className="space-y-2">
                 <div>
-                  <dt className="font-semibold">Duration</dt>
-                  <dd>{tripDuration(startDate, endDate, "en-US")}</dd>
+                  <dt className="font-semibold">{t("explore.duration")}</dt>
+                  <dd>{tripDuration(startDate, endDate, locale)}</dd>
                   {trip.stops.length > 1 && <dd><DateRange startDate={startDate} endDate={endDate} /></dd>}
                 </div>
                 <div>
-                  <dt className="font-semibold">Total budget</dt>
-                  <dd>{tripBudget(totalBudget, trip.currency, "en-US")}</dd>
+                  <dt className="font-semibold">{t("explore.totalBudget")}</dt>
+                  <dd>{tripBudget(totalBudget, trip.currency, locale)}</dd>
                 </div>
               </dl>
             </div>
@@ -105,18 +110,17 @@ export default function DemoTripPage() {
         </div>
       </article>
       <div className="mt-7 border-t border-accent/15 pt-6">
-        <h2 className="mb-2 text-lg font-semibold">Plan your own trip</h2>
+        <h2 className="mb-2 text-lg font-semibold">{t("explore.planYourOwnTrip")}</h2>
         <p className="mb-4 text-sm leading-relaxed">
-          {user ? "Start with a blank itinerary." : "Sign in or create an account to plan and save your trips."}
+          {user ? t("explore.startWithABlankItinerary") : t("explore.signInOrCreateAnAccount")}
         </p>
         {user ? (
-          <HomeAction to="/trip/new">
-            Create a trip <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+          <HomeAction to="/trip/new">{t("common.createATrip")}<ArrowUpRight aria-hidden="true" className="h-4 w-4" />
           </HomeAction>
         ) : (
           <div className="flex flex-wrap gap-3">
-            <HomeAction to="/auth/signup" state={{ from: { pathname: "/trip/new" } }}>Create an account</HomeAction>
-            <HomeAction secondary to="/auth/login" state={{ from: { pathname: "/trip/new" } }}>Sign in</HomeAction>
+            <HomeAction to="/auth/signup" state={{ from: { pathname: "/trip/new" } }}>{t("common.createAnAccount")}</HomeAction>
+            <HomeAction secondary to="/auth/login" state={{ from: { pathname: "/trip/new" } }}>{t("common.signIn")}</HomeAction>
           </div>
         )}
       </div>
