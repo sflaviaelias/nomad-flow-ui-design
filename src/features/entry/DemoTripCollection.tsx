@@ -21,22 +21,22 @@ export default function DemoTripCollection() {
   return (
     <EntryLayout
       wide
-      title="Explore os roteiros"
-      eyebrow="Roteiros ilustrativos · Somente leitura"
-      description="Escolha uma viagem para conhecer as paradas, as datas e o orçamento."
+      title="Explore trips"
+      eyebrow="Explore mode"
+      description="Browse itineraries for ideas. These trips are illustrative and read-only."
     >
       <Carousel
         opts={{ align: "start", breakpoints: { [desktop]: { active: false } } }}
-        aria-label="Roteiros de viagem"
+        aria-label="Trip itineraries"
       >
         <div className="mb-4 flex justify-end gap-2 lg:hidden">
           <CarouselPrevious
             className="static h-11 w-11 translate-y-0"
-            aria-label="Viagem anterior"
+            aria-label="Previous trip"
           />
           <CarouselNext
             className="static h-11 w-11 translate-y-0"
-            aria-label="Próxima viagem"
+            aria-label="Next trip"
           />
         </div>
         <CarouselContent className="touch-pan-y py-1 lg:ml-0 lg:grid lg:grid-cols-3 lg:gap-4">
@@ -47,7 +47,7 @@ export default function DemoTripCollection() {
               <CarouselItem
                 key={trip.slug}
                 className="basis-[86%] sm:basis-[58%] lg:pl-0"
-                aria-label={`${index + 1} de ${demoTrips.length}`}
+                aria-label={`${index + 1} of ${demoTrips.length}`}
               >
                 <Card className="flex h-full flex-col overflow-hidden rounded-2xl border-accent/15 bg-background text-accent">
                   <Link
@@ -68,7 +68,7 @@ export default function DemoTripCollection() {
                       </p>
                       <p className="flex items-center gap-2 text-sm">
                         <CalendarDays aria-hidden="true" className="h-4 w-4 text-terra-800" />
-                        {tripDuration(startDate, endDate)}
+                        {tripDuration(startDate, endDate, "en-US")}
                       </p>
                     </CardContent>
                   </Link>

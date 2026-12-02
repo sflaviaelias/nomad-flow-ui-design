@@ -48,9 +48,7 @@ const queryClient = new QueryClient();
 function getInitialLanguage() {
   const saved = localStorage.getItem("language");
   if (saved) return saved;
-  const userLang = navigator.language;
-  if (["pt-BR", "en-US", "es-ES"].includes(userLang)) return userLang;
-  return "pt-BR";
+  return "en-US";
 }
 
 function AppWrapper() {

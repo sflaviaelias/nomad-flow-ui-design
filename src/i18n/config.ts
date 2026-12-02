@@ -16,8 +16,8 @@ i18n
   .use(initReactI18next)
   .init({
     resources,
-    lng: "pt-BR", // default, override by user setting
-    fallbackLng: "pt-BR",
+    lng: "en-US", // default, override by user setting
+    fallbackLng: "en-US",
     interpolation: {
       escapeValue: false,
     },

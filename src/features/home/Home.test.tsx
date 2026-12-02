@@ -23,72 +23,72 @@ describe("Home", () => {
     // Disabled guest queries must never cause a personalized card, even with stray data.
     mocks.trips.mockReturnValue(state([trip("Private trip", today, today)]));
     render(ui());
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("Novos destinos.");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("Plan your next trip.");
     expect(screen.queryByTestId("trip-cover")).toBeNull();
     expect(screen.queryByText("Private trip")).toBeNull();
-    expect(screen.getByText(/Conceitos em estudo, ainda não disponíveis/)).toBeTruthy();
+    expect(screen.getByText(/These ideas are still in development/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Notificações" })).toBeNull();
     expect(screen.queryByText(/Resumo Inteligente/)).toBeNull();
-    await userEvent.click(screen.getByRole("link", { name: "Explorar como convidado" }));
+    await userEvent.click(screen.getByRole("link", { name: "Explore trips" }));
     expect(screen.getByRole("heading", { name: "Demo destination" })).toBeTruthy();
   });
   it("features an inclusive active trip before any upcoming trip and opens its details", async () => {
     mocks.trips.mockReturnValue(state([trip("Upcoming", "2099-01-01", "2099-01-15"), trip("Current", today, today)]));
     render(ui());
-    const card = screen.getByRole("article", { name: "Viagem em destaque: Current" });
-    expect(within(card).getByText("Em viagem")).toBeTruthy();
+    const card = screen.getByRole("article", { name: "Featured trip: Current" });
+    expect(within(card).getByText("In progress")).toBeTruthy();
     expect(screen.getByTestId("trip-cover").getAttribute("data-trip-id")).toBe("Current");
-    expect(within(card).getByText(/5.000,00/)).toBeTruthy();
-    await userEvent.click(screen.getByRole("link", { name: "Continuar planejamento" }));
+    expect(within(card).getByText(/5,000.00/)).toBeTruthy();
+    await userEvent.click(screen.getByRole("link", { name: "Continue planning" }));
     expect(screen.getByRole("heading", { name: "Trip detail destination" })).toBeTruthy();
   });
   it("selects the earliest upcoming trip regardless of list order, excludes past trips, and preserves calendar dates", () => {
     const data = [trip("Later", "2099-03-01", "2099-03-02"), trip("Past", "2000-01-01", "2000-01-02"), trip("Soon", "2099-02-08", "2099-02-22", null)];
     mocks.trips.mockReturnValue(state(data)); render(ui());
-    const card = screen.getByRole("article", { name: "Viagem em destaque: Soon" });
-    expect(within(card).getByText("Sua próxima viagem")).toBeTruthy();
-    expect(card.querySelector('time[datetime="2099-02-08"]').textContent).toBe("8 de fevereiro de 2099");
-    expect(within(card).getByText("Não informado")).toBeTruthy();
+    const card = screen.getByRole("article", { name: "Featured trip: Soon" });
+    expect(within(card).getByText("Upcoming trip")).toBeTruthy();
+    expect(card.querySelector('time[datetime="2099-02-08"]').textContent).toBe("February 8, 2099");
+    expect(within(card).getByText("Budget unavailable")).toBeTruthy();
     expect(data.map((item) => item.id)).toEqual(["Later", "Past", "Soon"]);
   });
   it("offers a true empty state and a working create action", async () => {
-    render(ui()); expect(screen.getByText(/Você ainda não tem viagens salvas/)).toBeTruthy();
-    await userEvent.click(screen.getByRole("link", { name: "Criar minha primeira viagem" }));
+    render(ui()); expect(screen.getByText(/You haven’t saved any trips yet/)).toBeTruthy();
+    await userEvent.click(screen.getByRole("link", { name: "Create your first trip" }));
     expect(screen.getByRole("heading", { name: "Create destination" })).toBeTruthy();
   });
   it("keeps previous trips reachable without pretending there are no saved trips", () => {
     mocks.trips.mockReturnValue(state([trip("Past", "2000-01-01", "2000-01-02")]));render(ui());
-    expect(screen.getByText(/Seus destinos anteriores continuam/)).toBeTruthy();
-    expect(screen.queryByText(/Você ainda não tem viagens salvas/)).toBeNull();
-    expect(screen.getByRole("link", { name: "Todas as viagens" }).getAttribute("href")).toBe("/trips");
+    expect(screen.getByText(/Find past trips in My trips/)).toBeTruthy();
+    expect(screen.queryByText(/You haven’t saved any trips yet/)).toBeNull();
+    expect(screen.getByRole("link", { name: "All trips" }).getAttribute("href")).toBe("/trips");
   });
   it.each(["query", "auth"])("distinguishes %s loading from empty state", (kind) => {
     if (kind === "query") mocks.trips.mockReturnValue({ ...state(), isLoading: true });
     else mocks.auth.mockReturnValue({ user: null, loading: true });
-    render(ui());expect(screen.getByRole("status").textContent).toContain("Carregando suas viagens");
-    expect(screen.queryByText(/Você ainda não tem viagens salvas/)).toBeNull();
+    render(ui());expect(screen.getByRole("status").textContent).toContain("Loading your trips");
+    expect(screen.queryByText(/You haven’t saved any trips yet/)).toBeNull();
   });
   it("shows a retryable query error instead of a stale trip or false empty state", async () => {
     mocks.trips.mockReturnValue({ ...state([trip("Stale", today, today)]), isError: true });render(ui());
-    expect(screen.getByRole("alert").textContent).toContain("Não foi possível carregar suas viagens");
+    expect(screen.getByRole("alert").textContent).toContain("We couldn’t load your trips");
     expect(screen.queryByTestId("trip-cover")).toBeNull();
-    expect(screen.queryByText(/Você ainda não tem viagens salvas/)).toBeNull();
-    await userEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));expect(mocks.retry).toHaveBeenCalledOnce();
+    expect(screen.queryByText(/You haven’t saved any trips yet/)).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));expect(mocks.retry).toHaveBeenCalledOnce();
   });
   it("supports mobile disclosure navigation with Escape focus return and profile links", async () => {
-    render(ui());const toggle = screen.getByRole("button", { name: "Abrir navegação" });
+    render(ui());const toggle = screen.getByRole("button", { name: "Open menu" });
     await userEvent.click(toggle);expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    const nav = screen.getByRole("navigation", { name: "Navegação móvel" });
+    const nav = screen.getByRole("navigation", { name: "Mobile navigation" });
     fireEvent.keyDown(nav, { key: "Escape" });expect(toggle.getAttribute("aria-expanded")).toBe("false");expect(document.activeElement).toBe(toggle);
-    await userEvent.click(toggle);await userEvent.click(within(screen.getByRole("navigation", { name: "Navegação móvel" })).getByRole("link", { name: "Meu perfil" }));
+    await userEvent.click(toggle);await userEvent.click(within(screen.getByRole("navigation", { name: "Mobile navigation" })).getByRole("link", { name: "My profile" }));
     expect(screen.getByRole("heading", { name: "Profile destination" })).toBeTruthy();
   });
   it("navigates to the complete list", async () => {
-    render(ui());await userEvent.click(screen.getByRole("link", { name: "Todas as viagens" }));
+    render(ui());await userEvent.click(screen.getByRole("link", { name: "All trips" }));
     expect(screen.getByRole("heading", { name: "Trips destination" })).toBeTruthy();
   });
   it("uses the existing sign-out action and returns to login", async () => {
-    render(ui());await userEvent.click(screen.getByRole("button", { name: "Sair" }));
+    render(ui());await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
     expect(mocks.signOut).toHaveBeenCalledOnce();
     expect(screen.getByRole("heading", { name: "Login destination" })).toBeTruthy();
   });

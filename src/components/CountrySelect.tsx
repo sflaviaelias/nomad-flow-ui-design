@@ -2,15 +2,19 @@
 import React from "react";
 import countriesList from "./countriesList";
 
+const englishCountryNames = new Intl.DisplayNames("en", { type: "region" });
+
 // value: código do país, ex: "BR"
 export default function CountrySelect({
   value,
   onChange,
   disabled,
+  language = "pt-BR",
 }: {
   value: string;
   onChange: (v: string) => void;
   disabled?: boolean;
+  language?: "en" | "pt-BR";
 }) {
   return (
     <select
@@ -20,10 +24,10 @@ export default function CountrySelect({
       required
       disabled={disabled}
     >
-      <option value="">Selecione seu país</option>
+      <option value="">{language === "en" ? "Select a country" : "Selecione seu país"}</option>
       {countriesList.map((country) => (
         <option key={country.code} value={country.code}>
-          {country.flag} {country.name}
+          {country.flag} {language === "en" ? englishCountryNames.of(country.code) ?? country.name : country.name}
         </option>
       ))}
     </select>

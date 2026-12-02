@@ -4,20 +4,22 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Globe, Briefcase, Activity, User } from "lucide-react";
 
 const OPTIONS = [
-  { label: "Trabalhador Remoto", value: "Trabalhador Remoto", icon: Briefcase },
-  { label: "Freelancer", value: "Freelancer", icon: User },
-  { label: "Aventureiro", value: "Aventureiro", icon: Activity },
-  { label: "Cosmopolita", value: "Cosmopolita", icon: Globe },
+  { label: "Trabalhador Remoto", englishLabel: "Remote worker", value: "Trabalhador Remoto", icon: Briefcase },
+  { label: "Freelancer", englishLabel: "Freelancer", value: "Freelancer", icon: User },
+  { label: "Aventureiro", englishLabel: "Adventure traveler", value: "Aventureiro", icon: Activity },
+  { label: "Cosmopolita", englishLabel: "City traveler", value: "Cosmopolita", icon: Globe },
 ];
 
 export default function TravelProfileCheckboxes({
   value,
   onChange,
   error,
+  language = "pt-BR",
 }: {
   value: string[];
   onChange: (newValues: string[]) => void;
   error?: boolean;
+  language?: "en" | "pt-BR";
 }) {
   return (
     <div className="flex flex-wrap gap-3 mt-1">
@@ -52,7 +54,7 @@ export default function TravelProfileCheckboxes({
               className="mr-1"
             />
             <Icon size={18} className={checked ? "text-white" : "text-terra-600"} />
-            <span>{opt.label}</span>
+            <span>{language === "en" ? opt.englishLabel : opt.label}</span>
           </label>
         );
       })}
