@@ -4,6 +4,7 @@ import { initReactI18next } from "react-i18next";
 
 import ptBR from "./pt-BR.json";
 import enUS from "./en-US.json";
+import { DEFAULT_LANGUAGE, readLanguage } from "./language";
 import esES from "./es-ES.json";
 
 const resources = {
@@ -16,8 +17,8 @@ i18n
   .use(initReactI18next)
   .init({
     resources,
-    lng: "en-US", // default, override by user setting
-    fallbackLng: "en-US",
+    lng: readLanguage() ?? DEFAULT_LANGUAGE,
+    fallbackLng: DEFAULT_LANGUAGE,
     interpolation: {
       escapeValue: false,
     },

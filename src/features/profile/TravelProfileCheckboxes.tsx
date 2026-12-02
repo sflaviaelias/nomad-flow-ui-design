@@ -1,13 +1,14 @@
+import { useTranslation } from "react-i18next";
 
 import React from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Globe, Briefcase, Activity, User } from "lucide-react";
 
 const OPTIONS = [
-  { label: "Trabalhador Remoto", englishLabel: "Remote worker", value: "Trabalhador Remoto", icon: Briefcase },
-  { label: "Freelancer", englishLabel: "Freelancer", value: "Freelancer", icon: User },
-  { label: "Aventureiro", englishLabel: "Adventure traveler", value: "Aventureiro", icon: Activity },
-  { label: "Cosmopolita", englishLabel: "City traveler", value: "Cosmopolita", icon: Globe },
+  { label: "Trabalhador Remoto", key: "remoteWorker", value: "Trabalhador Remoto", icon: Briefcase },
+  { label: "Freelancer", key: "freelancer", value: "Freelancer", icon: User },
+  { label: "Aventureiro", key: "adventureTraveler", value: "Aventureiro", icon: Activity },
+  { label: "Cosmopolita", key: "cityTraveler", value: "Cosmopolita", icon: Globe },
 ];
 
 export default function TravelProfileCheckboxes({
@@ -21,6 +22,7 @@ export default function TravelProfileCheckboxes({
   error?: boolean;
   language?: "en" | "pt-BR";
 }) {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-wrap gap-3 mt-1">
       {OPTIONS.map(opt => {
@@ -54,7 +56,7 @@ export default function TravelProfileCheckboxes({
               className="mr-1"
             />
             <Icon size={18} className={checked ? "text-white" : "text-terra-600"} />
-            <span>{language === "en" ? opt.englishLabel : opt.label}</span>
+            <span>{language === "en" ? t(`auth.${opt.key}`) : opt.label}</span>
           </label>
         );
       })}

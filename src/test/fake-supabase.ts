@@ -1,11 +1,14 @@
 import { vi } from "vitest";
 import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
+import type { Json } from "@/integrations/supabase/types";
 import type { Trip } from "@/lib/trips";
 
 export function createFakeSupabase() {
   let session: Session | null = null;
   let listener: ((event: AuthChangeEvent, next: Session | null) => void) | null = null;
   const accounts = new Map<string, { id: string; password: string; confirmed: boolean }>();
+  const profilePreferences = new Map<unknown, Json>();
+  let rejectPreferences = false;
   const rows: Trip[] = [];
   const queries: { table: string; filters: [string, unknown][] }[] = [];
   let loseResponse = false;
@@ -58,12 +61,16 @@ export function createFakeSupabase() {
       const filters: [string, unknown][] = [];
       let payload: Trip | null = null;
       let deleting = false;
-      let changes: Partial<Trip> | null = null;
+      let changes: (Partial<Trip> & { preferences?: Json }) | null = null;
       queries.push({ table, filters });
       async function execute(single = false) {
         if (table === "profiles") {
           const id = filters.find(([key]) => key === "id")?.[1];
-          return { data: !missingProfile && Array.from(accounts.values()).some((a) => a.id === id) ? { id, preferences: {} } : null, error: null };
+          if (changes) {
+            if (rejectPreferences || id !== session?.user.id) return { data: null, error: new Error("offline") };
+            profilePreferences.set(id, changes.preferences);
+          }
+          return { data: !missingProfile && Array.from(accounts.values()).some((a) => a.id === id) ? { id, preferences: profilePreferences.get(id) ?? {} } : null, error: null };
         }
         if (payload) {
           insert(payload);
@@ -97,7 +104,7 @@ export function createFakeSupabase() {
         order: () => builder,
         abortSignal: () => builder,
         insert: (value: Trip) => { payload = value; return builder; },
-        update: (value: Partial<Trip>) => { changes = value; return builder; },
+        update: (value: Partial<Trip> & { preferences?: Json }) => { changes = value; return builder; },
         delete: () => { deleting = true; return builder; },
         upsert,
         single: () => execute(true),
@@ -109,7 +116,9 @@ export function createFakeSupabase() {
   };
   return {
     client, rows, queries, insert, update, remove, upsert,
-    clear: vi.fn(() => { session = null; sessionStorage.clear(); localStorage.clear(); }),
+    clear: vi.fn(() => { session = null; sessionStorage.clear(); localStorage.removeItem("language"); }),
+    profilePreferences,
+    failPreferences(value = true) { rejectPreferences = value; },
     register(email = "ana@example.test", id = "user-1") { accounts.set(email, { id, password: "Senha!123", confirmed: true }); login(email); },
     confirm(email: string, activate = false) { accounts.get(email).confirmed = true; if (activate) login(email); },
     loseNextResponse() { loseResponse = true; },
@@ -123,6 +132,7 @@ export function createFakeSupabase() {
     switchUser() { accounts.set("bia@example.test", { id: "user-2", password: "Senha!123", confirmed: true }); login("bia@example.test"); },
     reset() {
       session = null; listener = null; rows.length = 0; queries.length = 0; accounts.clear();
+      profilePreferences.clear(); rejectPreferences = false;
       rejectDelete = false; lostDeleteResponse = false; loseResponse = false; rejectUpdate = false; rejectInsert = false; logoutFailure = false; missingProfile = false; gate = null;
       vi.clearAllMocks();
     },

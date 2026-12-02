@@ -1,8 +1,11 @@
+import AppLanguageSelect from "@/components/AppLanguageSelect";
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 
 export default function ConfirmEmailPage() {
+  const { t } = useTranslation();
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const attempt = useRef<Promise<boolean>>();
   useEffect(() => {
@@ -27,10 +30,11 @@ export default function ConfirmEmailPage() {
     return () => { active = false; };
   }, []);
   return <main className="max-w-md mx-auto p-6 space-y-4">
-    <h1 className="text-xl font-semibold">Email confirmation</h1>
-    {state === "loading" ? <p role="status">Checking your link…</p>
-      : state === "ready" ? <><p>Your email is confirmed. You’re signed in.</p><Link to="/trips">Go to my trips</Link></>
-      : <p role="alert">This link may have expired or already been used. If you’ve confirmed your email, sign in with your password.</p>}
-    <Link className="block underline" to="/auth/login">Sign in with email and password</Link>
+    <AppLanguageSelect />
+    <h1 className="text-xl font-semibold">{t("auth.emailConfirmation")}</h1>
+    {state === "loading" ? <p role="status">{t("auth.checkingYourLink")}</p>
+      : state === "ready" ? <><p>{t("auth.yourEmailIsConfirmedYouRe")}</p><Link to="/trips">{t("auth.goToMyTrips")}</Link></>
+      : <p role="alert">{t("auth.thisLinkMayHaveExpiredOr")}</p>}
+    <Link className="block underline" to="/auth/login">{t("auth.signInWithEmailAndPassword")}</Link>
   </main>;
 }

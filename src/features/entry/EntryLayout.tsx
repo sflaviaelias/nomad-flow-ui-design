@@ -1,3 +1,5 @@
+import AppLanguageSelect from "@/components/AppLanguageSelect";
+import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
 import { Compass, ArrowLeft, Route } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -5,10 +7,11 @@ import { homeFocus } from "@/features/home/HomeAction";
 import "./entry.css";
 
 export default function EntryLayout({ title, description, eyebrow, children, wide = false }: { title: string; description: string; eyebrow?: string; children: ReactNode; wide?: boolean }) {
-  return <div lang="en" className="entry-shell min-h-screen bg-background text-accent">
-    <header className="border-b border-accent/10"><nav aria-label="Site navigation" className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-3 px-5 sm:px-8 lg:px-10">
-      <Link to="/" aria-label="Go Nomad home" className={`flex min-h-11 items-center gap-2 rounded-lg text-xl font-semibold tracking-tight ${homeFocus}`}><Compass aria-hidden="true" className="h-8 w-8 stroke-[1.3] text-terra-800" />Go Nomad.</Link>
-      <Link to="/" className={`inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium ${homeFocus}`}><ArrowLeft aria-hidden="true" className="h-4 w-4" />Back to home</Link>
+  const { t } = useTranslation();
+  return <div className="entry-shell min-h-screen bg-background text-accent">
+    <header className="border-b border-accent/10"><nav aria-label={t("entry.siteNavigation")} className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-3 px-5 sm:px-8 lg:px-10">
+      <Link to="/" aria-label={t("common.goNomadHome")} className={`flex min-h-11 items-center gap-2 rounded-lg text-xl font-semibold tracking-tight ${homeFocus}`}><Compass aria-hidden="true" className="h-8 w-8 stroke-[1.3] text-terra-800" />Go Nomad.</Link>
+      <div className="flex items-center gap-3"><Link to="/" className={`inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium ${homeFocus}`}><ArrowLeft aria-hidden="true" className="h-4 w-4" />{t("common.backToHome")}</Link><AppLanguageSelect /></div>
     </nav></header>
     <main className={`mx-auto grid max-w-7xl items-start gap-7 px-5 py-8 sm:px-8 sm:py-12 lg:px-10 lg:py-16 ${wide ? "" : "lg:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)] lg:gap-16"}`}>
       <div className={wide ? "min-w-0" : "min-w-0 lg:sticky lg:top-10"}>{eyebrow && <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-terra-800">{eyebrow}</p>}<h1 className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl lg:text-5xl">{title}</h1><p className="mt-4 max-w-lg text-sm leading-relaxed text-accent/85 sm:text-base">{description}</p>

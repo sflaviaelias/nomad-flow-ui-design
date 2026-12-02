@@ -1,3 +1,5 @@
+import { DEFAULT_LANGUAGE, supportedLanguage } from "@/i18n/language";
+import { useTranslation } from "react-i18next";
 import { ArrowUpRight, CalendarDays, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
@@ -18,25 +20,28 @@ import { demoTripDates, demoTrips } from "./demo-trip";
 const desktop = "(min-width: 1024px)";
 
 export default function DemoTripCollection() {
+  const { t, i18n } = useTranslation();
+  const locale = supportedLanguage(i18n.language) ?? DEFAULT_LANGUAGE;
   return (
     <EntryLayout
       wide
-      title="Explore trips"
-      eyebrow="Explore mode"
-      description="Browse itineraries for ideas. These trips are illustrative and read-only."
+      title={t("common.exploreTrips")}
+      eyebrow={t("explore.exploreMode")}
+      description={t("explore.browseItinerariesForIdeasTheseTrips")}
     >
       <Carousel
         opts={{ align: "start", breakpoints: { [desktop]: { active: false } } }}
-        aria-label="Trip itineraries"
+        aria-label={t("explore.tripItineraries")}
+        aria-roledescription={t("explore.carousel")}
       >
         <div className="mb-4 flex justify-end gap-2 lg:hidden">
           <CarouselPrevious
             className="static h-11 w-11 translate-y-0"
-            aria-label="Previous trip"
+            aria-label={t("explore.previousTrip")}
           />
           <CarouselNext
             className="static h-11 w-11 translate-y-0"
-            aria-label="Next trip"
+            aria-label={t("explore.nextTrip")}
           />
         </div>
         <CarouselContent className="touch-pan-y py-1 lg:ml-0 lg:grid lg:grid-cols-3 lg:gap-4">
@@ -46,8 +51,9 @@ export default function DemoTripCollection() {
             return (
               <CarouselItem
                 key={trip.slug}
+                aria-roledescription={t("explore.slide")}
                 className="basis-[86%] sm:basis-[58%] lg:pl-0"
-                aria-label={`${index + 1} of ${demoTrips.length}`}
+                aria-label={t("common.numberOfTotal", { number: index + 1, total: demoTrips.length })}
               >
                 <Card className="flex h-full flex-col overflow-hidden rounded-2xl border-accent/15 bg-background text-accent">
                   <Link
@@ -57,18 +63,18 @@ export default function DemoTripCollection() {
                   >
                     <GuestDestinationImage photo={photo} />
                     <CardContent className="flex flex-1 flex-col gap-3 p-5">
-                      <h2 id={`demo-title-${trip.slug}`} lang="en" className="flex items-start justify-between gap-2 text-xl font-semibold">
-                        {trip.title}
+                      <h2 id={`demo-title-${trip.slug}`} className="flex items-start justify-between gap-2 text-xl font-semibold">
+                        {t(`explore.itineraries.${trip.slug}.title`)}
                         <ArrowUpRight aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-terra-800" />
                       </h2>
-                      <p className="text-sm leading-relaxed">{trip.description}</p>
+                      <p className="text-sm leading-relaxed">{t(`explore.itineraries.${trip.slug}.description`)}</p>
                       <p className="mt-auto flex items-start gap-2 text-sm font-medium">
                         <MapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-terra-800" />
-                        {trip.stops.map((stop) => stop.destination).join(" · ")}
+                        {trip.stops.map((stop) => t(`explore.stops.${stop.slug}.city`)).join(" · ")}
                       </p>
                       <p className="flex items-center gap-2 text-sm">
                         <CalendarDays aria-hidden="true" className="h-4 w-4 text-terra-800" />
-                        {tripDuration(startDate, endDate, "en-US")}
+                        {tripDuration(startDate, endDate, locale)}
                       </p>
                     </CardContent>
                   </Link>

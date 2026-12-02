@@ -18,20 +18,20 @@ beforeEach(() => { fake.reset(); fake.register(); });
 async function openDetails() {
   window.history.replaceState(null, "", "/trip/trip-a");
   const view = render(<App />);
-  await userEvent.click(await screen.findByRole("button", { name: "Excluir viagem" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Delete trip" }));
   return view;
 }
 
 it("requires destination-specific confirmation; Cancel and Escape preserve all data", async () => {
   await createTrip("user-1", draft, "trip-a");
   await openDetails();
-  const dialog = screen.getByRole("alertdialog", { name: "Excluir a viagem para Albânia?" });
-  expect(within(dialog).getByText(/suas despesas e sua capa/)).toBeTruthy();
-  await userEvent.click(within(dialog).getByRole("button", { name: "Cancelar" }));
+  const dialog = screen.getByRole("alertdialog", { name: "Delete the trip to Albânia?" });
+  expect(within(dialog).getByText(/its expenses, and its cover/)).toBeTruthy();
+  await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
   expect(screen.queryByRole("alertdialog")).toBeNull();
   expect(fake.remove).not.toHaveBeenCalled();
   expect(fake.rows).toHaveLength(1);
-  await userEvent.click(screen.getByRole("button", { name: "Excluir viagem" }));
+  await userEvent.click(screen.getByRole("button", { name: "Delete trip" }));
   await userEvent.keyboard("{Escape}");
   expect(screen.queryByRole("alertdialog")).toBeNull();
   expect(fake.remove).not.toHaveBeenCalled();
@@ -43,13 +43,13 @@ it("deletes only the confirmed trip, returns to /trips and stays deleted across 
   const view = await openDetails();
   let release: () => void;
   fake.delayInsert(new Promise<void>((resolve) => { release = resolve; }));
-  await userEvent.dblClick(screen.getByRole("button", { name: "Confirmar exclusão" }));
+  await userEvent.dblClick(screen.getByRole("button", { name: "Confirm deletion" }));
   await waitFor(() => expect(fake.remove).toHaveBeenCalledOnce());
-  expect(screen.getByRole("button", { name: "Cancelar" }).hasAttribute("disabled")).toBe(true);
+  expect(screen.getByRole("button", { name: "Cancel" }).hasAttribute("disabled")).toBe(true);
   await userEvent.keyboard("{Escape}");
   expect(screen.getByRole("alertdialog")).toBeTruthy();
   await act(async () => release());
-  await screen.findByRole("heading", { name: "Minhas viagens" });
+  await screen.findByRole("heading", { name: "My trips" });
   expect(window.location.pathname).toBe("/trips");
   expect(screen.queryByRole("link", { name: "Albânia" })).toBeNull();
   expect(await screen.findByRole("link", { name: "Portugal" })).toBeTruthy();
@@ -59,7 +59,7 @@ it("deletes only the confirmed trip, returns to /trips and stays deleted across 
   await fake.client.auth.signOut(); fake.register();
   window.history.replaceState(null, "", "/trip/trip-a");
   render(<App />);
-  await screen.findByText("Viagem não encontrada ou indisponível para esta conta.");
+  await screen.findByText("This trip couldn’t be found or is unavailable to this account.");
   expect(await getTrip("user-1", "trip-a")).toBeNull();
   expect(fake.client.functions.invoke).not.toHaveBeenCalled();
 });
@@ -67,13 +67,13 @@ it("deletes only the confirmed trip, returns to /trips and stays deleted across 
 it("network failure keeps the confirmation and trip intact and allows retry", async () => {
   await createTrip("user-1", draft, "trip-a");
   await openDetails(); fake.failDelete();
-  await userEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
-  expect((await screen.findByRole("alert")).textContent).toContain("Não foi possível confirmar a exclusão");
+  await userEvent.click(screen.getByRole("button", { name: "Confirm deletion" }));
+  expect((await screen.findByRole("alert")).textContent).toContain("We couldn’t confirm deletion");
   expect(window.location.pathname).toBe("/trip/trip-a");
   expect(fake.rows).toHaveLength(1);
   fake.failDelete(false);
-  await userEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
-  await screen.findByRole("heading", { name: "Minhas viagens" });
+  await userEvent.click(screen.getByRole("button", { name: "Confirm deletion" }));
+  await screen.findByRole("heading", { name: "My trips" });
   expect(fake.rows).toHaveLength(0);
 });
 
@@ -110,8 +110,8 @@ it("evicts deleted detail and cover and refreshes the shared list/Home cache wit
   cache.setQueryData(["trips", "user-1", trip.id], trip);
   cache.setQueryData(["trip-cover", "user-1", trip.id, trip.destination], { photo: "old" });
   cache.setQueryData(["trips", "user-2"], [other]);
-  await userEvent.click(screen.getByRole("button", { name: "Excluir viagem" }));
-  await userEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
+  await userEvent.click(screen.getByRole("button", { name: "Delete trip" }));
+  await userEvent.click(screen.getByRole("button", { name: "Confirm deletion" }));
   await screen.findByText("List destination");
   expect(cache.getQueryData(["trips", "user-1"])).toEqual([other]);
   expect(cache.getQueryState(["trips", "user-1"]).isInvalidated).toBe(true);
@@ -125,8 +125,8 @@ it("a foreign account cannot see a delete action on the original account's direc
   fake.switchUser();
   window.history.replaceState(null, "", "/trip/trip-a");
   render(<App />);
-  await screen.findByText("Viagem não encontrada ou indisponível para esta conta.");
-  expect(screen.queryByRole("button", { name: "Excluir viagem" })).toBeNull();
+  await screen.findByText("This trip couldn’t be found or is unavailable to this account.");
+  expect(screen.queryByRole("button", { name: "Delete trip" })).toBeNull();
   expect(fake.remove).not.toHaveBeenCalled();
   expect(fake.rows).toHaveLength(1);
 });

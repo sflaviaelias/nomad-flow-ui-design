@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, MailCheck } from "lucide-react";
@@ -15,6 +16,8 @@ function validatePassword(pwd: string) {
   return pwd.length >= 8 && /[A-Za-z]/.test(pwd) && /\d/.test(pwd) && /[^A-Za-z0-9]/.test(pwd);
 }
 export default function SignupScreen() {
+  const { t, i18n } = useTranslation();
+  const language = i18n.language === "pt-BR" ? "pt-BR" : "en";
   const navigate = useNavigate();
   const { state } = useLocation();
   const returnTo = safeAuthReturn(state);
@@ -38,15 +41,15 @@ export default function SignupScreen() {
     e.preventDefault();
     if (locked.current || authLoading) return;
     setErro(null);
-    if (!nome.trim()) return setErro("Enter your full name.");
+    if (!nome.trim()) return setErro("auth.enterYourFullName");
     const emailField = e.currentTarget.elements.namedItem("signup-email") as HTMLInputElement;
-    if (emailField.validity.typeMismatch || !email.trim() || !/\S+@\S+\.\S+/.test(email)) return setErro("Enter a valid email address.");
-    if (!validatePassword(senha)) return setErro("Use at least 8 characters, including a letter, a number, and a symbol.");
-    if (senha !== senhaConfirma) return setErro("The passwords don’t match.");
-    if (!dataNascimento) return setErro("Enter your date of birth.");
-    if (dataNascimento > format(new Date(), "yyyy-MM-dd")) return setErro("Date of birth can’t be in the future.");
-    if (!pais) return setErro("Select your nationality.");
-    if (!profileTags.length) return setErro("Select at least one travel profile.");
+    if (emailField.validity.typeMismatch || !email.trim() || !/\S+@\S+\.\S+/.test(email)) return setErro("auth.enterAValidEmailAddress");
+    if (!validatePassword(senha)) return setErro("auth.useAtLeast8CharactersIncluding");
+    if (senha !== senhaConfirma) return setErro("auth.thePasswordsDonTMatch");
+    if (!dataNascimento) return setErro("auth.enterYourDateOfBirth");
+    if (dataNascimento > format(new Date(), "yyyy-MM-dd")) return setErro("auth.dateOfBirthCanTBe");
+    if (!pais) return setErro("auth.selectYourNationality");
+    if (!profileTags.length) return setErro("auth.selectAtLeastOneTravelProfile");
     locked.current = true; setLoading(true);
     try {
       const { data, error } = await supabase.auth.signUp({
@@ -58,38 +61,38 @@ export default function SignupScreen() {
       if (data.session) navigate(returnTo, { replace: true });
       else setPendingConfirmation(true);
       setSenha(""); setSenhaConfirma("");
-    } catch { if (active.current) setErro("We couldn’t create your account. Check your details and try again."); }
+    } catch { if (active.current) setErro("auth.weCouldnTCreateYourAccount"); }
     finally { locked.current = false; if (active.current) setLoading(false); }
   }
-  if (pendingConfirmation) return <EntryLayout title="Check your email" description="Confirm your email to finish setting up your account.">
+  if (pendingConfirmation) return <EntryLayout title={t("auth.checkYourEmail")} description={t("auth.confirmYourEmailToFinishSetting")}>
     <MailCheck aria-hidden="true" className="mb-5 h-9 w-9 stroke-[1.3] text-[#244956]" />
-    <p role="status" className="mb-6 text-sm leading-relaxed">If this address can be registered, we’ll send a confirmation link. Check your inbox and spam folder. If you already have an account, try signing in.</p>
-    <HomeAction to="/auth/login" state={state} className="mb-3 w-full">Sign in after confirming</HomeAction>
-    <EntryButton onClick={() => setPendingConfirmation(false)} className="w-full border border-accent/30 bg-cream text-accent hover:bg-terracotta-light">Back to sign up</EntryButton>
-    <Link to="/demo" className={`mt-5 flex min-h-11 items-center rounded-lg text-sm underline underline-offset-4 ${homeFocus}`}>Explore trips</Link>
+    <p role="status" className="mb-6 text-sm leading-relaxed">{t("auth.ifThisAddressCanBeRegistered")}</p>
+    <HomeAction to="/auth/login" state={state} className="mb-3 w-full">{t("auth.signInAfterConfirming")}</HomeAction>
+    <EntryButton onClick={() => setPendingConfirmation(false)} className="w-full border border-accent/30 bg-cream text-accent hover:bg-terracotta-light">{t("auth.backToSignUp")}</EntryButton>
+    <Link to="/demo" className={`mt-5 flex min-h-11 items-center rounded-lg text-sm underline underline-offset-4 ${homeFocus}`}>{t("common.exploreTrips")}</Link>
   </EntryLayout>;
-  return <EntryLayout title="Create your account" description="Save your trips and return to your plans whenever you need them.">
+  return <EntryLayout title={t("auth.createYourAccount")} description={t("auth.saveYourTripsAndReturnTo")}>
 
     <form noValidate onSubmit={handleSubmit} aria-busy={loading || authLoading} aria-describedby={erro || sessionError ? "signup-error" : undefined} className="entry-fields space-y-5">
       <fieldset disabled={loading || authLoading} className="space-y-5">
         <div className="grid gap-5 sm:grid-cols-2">
-          <label className="block" htmlFor="signup-name">Full name<input id="signup-name" type="text" autoComplete="name" required value={nome} onChange={(e) => setNome(e.target.value)} className="mt-2" /></label>
-          <label className="block" htmlFor="signup-email">Email<input id="signup-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="mt-2" placeholder="you@example.com" /></label>
+          <label className="block" htmlFor="signup-name">{t("auth.fullName")}<input id="signup-name" type="text" autoComplete="name" required value={nome} onChange={(e) => setNome(e.target.value)} className="mt-2" /></label>
+          <label className="block" htmlFor="signup-email">{t("auth.email")}<input id="signup-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="mt-2" placeholder="you@example.com" /></label>
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
-          <div><label className="block" htmlFor="signup-password">Password</label><div className="relative mt-2"><input id="signup-password" type={showSenha ? "text" : "password"} autoComplete="new-password" required value={senha} onChange={(e) => setSenha(e.target.value)} aria-describedby="signup-password-help" className="entry-password" /><button type="button" aria-pressed={showSenha} aria-label={showSenha ? "Hide password" : "Show password"} onClick={() => setShowSenha(!showSenha)} className={`absolute right-1 top-0.5 flex h-11 w-11 items-center justify-center rounded-lg ${homeFocus}`}>{showSenha ? <EyeOff aria-hidden="true" className="h-5 w-5" /> : <Eye aria-hidden="true" className="h-5 w-5" />}</button></div></div>
-          <label className="block" htmlFor="signup-password-confirm">Confirm password<input id="signup-password-confirm" type="password" autoComplete="new-password" required value={senhaConfirma} onChange={(e) => setSenhaConfirma(e.target.value)} className="mt-2" /></label>
+          <div><label className="block" htmlFor="signup-password">{t("auth.password")}</label><div className="relative mt-2"><input id="signup-password" type={showSenha ? "text" : "password"} autoComplete="new-password" required value={senha} onChange={(e) => setSenha(e.target.value)} aria-describedby="signup-password-help" className="entry-password" /><button type="button" aria-pressed={showSenha} aria-label={showSenha ? t("auth.hidePassword") : t("auth.showPassword")} onClick={() => setShowSenha(!showSenha)} className={`absolute right-1 top-0.5 flex h-11 w-11 items-center justify-center rounded-lg ${homeFocus}`}>{showSenha ? <EyeOff aria-hidden="true" className="h-5 w-5" /> : <Eye aria-hidden="true" className="h-5 w-5" />}</button></div></div>
+          <label className="block" htmlFor="signup-password-confirm">{t("auth.confirmPassword")}<input id="signup-password-confirm" type="password" autoComplete="new-password" required value={senhaConfirma} onChange={(e) => setSenhaConfirma(e.target.value)} className="mt-2" /></label>
         </div>
-        <p id="signup-password-help" className="text-xs leading-relaxed text-accent/85">Use at least 8 characters, including a letter, a number, and a symbol.</p>
+        <p id="signup-password-help" className="text-xs leading-relaxed text-accent/85">{t("auth.useAtLeast8CharactersIncluding")}</p>
         <div className="grid gap-5 sm:grid-cols-2">
-          <label className="block" htmlFor="signup-birthdate">Date of birth<input id="signup-birthdate" type="date" required value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} max={format(new Date(), "yyyy-MM-dd")} className="mt-2" autoComplete="bday" /></label>
-          <label className="block">Nationality<span className="mt-2 block"><CountrySelect language="en" value={pais} onChange={setPais} /></span></label>
+          <label className="block" htmlFor="signup-birthdate">{t("auth.dateOfBirth")}<input id="signup-birthdate" type="date" required value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} max={format(new Date(), "yyyy-MM-dd")} className="mt-2" autoComplete="bday" /></label>
+          <label className="block">{t("auth.nationality")}<span className="mt-2 block"><CountrySelect language={language} value={pais} onChange={setPais} /></span></label>
         </div>
-        <fieldset className="entry-tags"><legend className="mb-2 text-sm font-medium">Travel profile</legend><TravelProfileCheckboxes language="en" value={profileTags} onChange={setProfileTags} /></fieldset>
-        <EntryButton type="submit" className="w-full">{loading ? "Creating account…" : "Create account"}</EntryButton>
+        <fieldset className="entry-tags"><legend className="mb-2 text-sm font-medium">{t("auth.travelProfile")}</legend><TravelProfileCheckboxes language={language} value={profileTags} onChange={setProfileTags} /></fieldset>
+        <EntryButton type="submit" className="w-full">{loading ? t("auth.creatingAccount") : t("auth.createAccount")}</EntryButton>
       </fieldset>
-      {authLoading && <p role="status" className="text-sm">Checking your session…</p>}
-      <EntryError id="signup-error" message={erro || (sessionError ? "We couldn’t check your session. Try again." : null)} />
+      {authLoading && <p role="status" className="text-sm">{t("auth.checkingYourSession")}</p>}
+      <EntryError id="signup-error" messageKey={erro || (sessionError ? "auth.weCouldnTCheckYourSession" : null)} />
     </form>
     <EntryAlternatives />
   </EntryLayout>;

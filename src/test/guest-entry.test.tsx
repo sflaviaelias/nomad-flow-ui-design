@@ -8,6 +8,7 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: new Proxy({}, { get: (_target, key) => fake.client[key] }), clearLocalAuth: () => fake.clear(),
 }));
 import App from "@/App";
+import { languageKey } from "@/i18n/language";
 import { createTrip } from "@/lib/trips";
 import { safeAuthReturn } from "@/features/auth/return-path";
 beforeEach(() => { fake.reset(); window.history.replaceState(null, "", "/"); });
@@ -22,7 +23,7 @@ async function fillSignup() {
   await userEvent.type(screen.getByLabelText("Password", { exact: true }), "Senha!123");
   await userEvent.type(screen.getByLabelText("Confirm password"), "Senha!123");
   fireEvent.change(screen.getByLabelText("Date of birth"), { target: { value: "1990-05-20" } });
-  await userEvent.selectOptions(screen.getByRole("combobox"), "BR");
+  await userEvent.selectOptions(screen.getByRole("combobox", { name: "Nationality" }), "BR");
   await userEvent.click(screen.getByRole("checkbox", { name: "Remote worker" }));
 }
 it("lets a first-time guest explore a fictional read-only trip and return without any account or trip mutation", async () => {
@@ -114,9 +115,9 @@ it("starts a blank personal trip after signing in from a demo", async () => {
   expect(screen.getByRole("link", { name: "Create an account" }).getAttribute("href")).toBe("/auth/signup");
   await userEvent.click(await screen.findByRole("link", { name: "Sign in" }));
   expect(window.location.pathname).toBe("/auth/login");
-  await login();await screen.findByLabelText("Destino");
+  await login();await screen.findByLabelText("Destination");
   expect(window.location.pathname).toBe("/trip/new");
-  expect((screen.getByLabelText("Destino") as HTMLInputElement).value).toBe("");
+  expect((screen.getByLabelText("Destination") as HTMLInputElement).value).toBe("");
   expect(fake.rows).toHaveLength(0);
 });
 it("keeps the demo separate when already authenticated and never signs out to explore", async () => {
@@ -162,7 +163,7 @@ it("preserves input and focuses understandable login errors, then allows retry",
   expect(document.activeElement).toBe(error);
   expect((screen.getByLabelText("Email") as HTMLInputElement).value).toBe("ana@example.test");
   await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
-  await screen.findByRole("heading", { name: "Minhas viagens" });
+  await screen.findByRole("heading", { name: "My trips" });
 });
 it("shows English validation feedback without submitting incomplete account forms", async () => {
   window.history.replaceState(null, "", "/auth/login");
@@ -201,7 +202,7 @@ it("retains protected-route intent through signup, neutral confirmation feedback
   expect(fake.client.auth.signUp.mock.calls[0][0]).toMatchObject({ options: { emailRedirectTo: `${window.location.origin}/auth/confirm`, data: { name: "Ana", country: "BR", birthdate: "1990-05-20", travel_profiles: ["Trabalhador Remoto"] } } });
   fake.confirm("ana@example.test");
   await userEvent.click(screen.getByRole("link", { name: "Sign in after confirming" }));await login();
-  await screen.findByLabelText("Destino");expect(window.location.pathname).toBe("/trip/new");
+  await screen.findByLabelText("Destination");expect(window.location.pathname).toBe("/trip/new");
 });
 it("reports signup network failures without losing the entered profile or creating a trip", async () => {
   fake.client.auth.signUp.mockRejectedValueOnce(new Error("offline"));
@@ -231,5 +232,85 @@ it("does not redirect away from the demo when a login started on another screen 
   expect(window.location.pathname).toBe("/demo");
   await userEvent.click(screen.getByRole("link", { name: "Mexico: Work and Culture" }));
   await screen.findByText("Start with a blank itinerary.");
+  expect(fake.rows).toHaveLength(0);
+});
+
+
+it("switches a guest itinerary and validation to Portuguese without leaving the current route", async () => {
+  window.history.replaceState(null, "", "/demo/balkans-2027/sarajevo");
+  const view = render(<App />);
+  await screen.findByRole("heading", { name: "Sarajevo" });
+  await userEvent.selectOptions(screen.getByRole("combobox", { name: "App language" }), "pt-BR");
+  await screen.findByRole("heading", { name: "Bálcãs 2027" });
+  expect(screen.getByText("9 de maio de 2027").getAttribute("datetime")).toBe("2027-05-09");
+  expect(screen.getByText(/1\.350,00/)).toBeTruthy();
+  expect(document.documentElement.lang).toBe("pt-BR");
+  expect(window.location.pathname).toBe("/demo/balkans-2027/sarajevo");
+  expect(fake.queries.filter(({ table }) => table === "trips")).toHaveLength(0);
+  expect(localStorage.getItem(languageKey())).toBe("pt-BR");
+
+  view.unmount();
+  render(<App />);
+  await userEvent.click(await screen.findByRole("link", { name: "Entrar" }));
+  const email = await screen.findByLabelText("E-mail");
+  await userEvent.type(email, "incomplete");
+  await userEvent.click(screen.getByRole("button", { name: "Entrar" }));
+  expect((await screen.findByRole("alert")).textContent).toBe("Informe um e-mail válido.");
+  await userEvent.selectOptions(screen.getByRole("combobox", { name: "Idioma do aplicativo" }), "en-US");
+  expect((await screen.findByRole("alert")).textContent).toBe("Enter a valid email address.");
+  expect((screen.getByLabelText("Email") as HTMLInputElement).value).toBe("incomplete");
+  expect(fake.client.auth.signInWithPassword).not.toHaveBeenCalled();
+});
+
+it("syncs settings to the signed-in profile and isolates account and guest choices", async () => {
+  fake.register();
+  fake.profilePreferences.set("user-1", { language: "pt-BR", location_enabled: true });
+  window.history.replaceState(null, "", "/settings");
+  render(<App />);
+  await screen.findByRole("heading", { name: "Configurações" });
+  await userEvent.selectOptions(screen.getByRole("combobox", { name: "Idioma do aplicativo" }), "en-US");
+  await waitFor(() => expect(fake.profilePreferences.get("user-1")).toEqual({ language: "en-US", location_enabled: true }));
+  expect(await screen.findByRole("heading", { name: "Settings" })).toBeTruthy();
+
+  await act(async () => { fake.profilePreferences.set("user-2", { language: "pt-BR" }); fake.switchUser(); });
+  await screen.findByRole("heading", { name: "Configurações" });
+  expect(localStorage.getItem(languageKey("user-1"))).toBe("en-US");
+  expect(localStorage.getItem(languageKey("user-2"))).toBe("pt-BR");
+  expect(localStorage.getItem(languageKey())).toBeNull();
+  await act(async () => { await fake.client.auth.signOut(); });
+  await screen.findByRole("heading", { name: "Welcome to Go Nomad" });
+  expect(document.documentElement.lang).toBe("en-US");
+});
+
+it("keeps a failed profile sync on this device across reload and supports retry", async () => {
+  fake.register();
+  fake.profilePreferences.set("user-1", { language: "en-US" });
+  fake.failPreferences();
+  window.history.replaceState(null, "", "/settings");
+  const view = render(<App />);
+  await userEvent.selectOptions(await screen.findByRole("combobox", { name: "App language" }), "pt-BR");
+  await screen.findByText(/Não foi possível sincronizar com a conta/);
+  view.unmount();
+
+  render(<App />);
+  await screen.findByRole("heading", { name: "Configurações" });
+  expect(fake.profilePreferences.get("user-1")).toEqual({ language: "en-US" });
+  fake.failPreferences(false);
+  await userEvent.click(await screen.findByRole("button", { name: "Tentar novamente" }));
+  await waitFor(() => expect(fake.profilePreferences.get("user-1")).toEqual({ language: "pt-BR" }));
+  await waitFor(() => expect(screen.queryByText(/Não foi possível sincronizar com a conta/)).toBeNull());
+});
+
+it("localizes authenticated validation in place and leaves the user's trip draft intact", async () => {
+  fake.register();
+  window.history.replaceState(null, "", "/trip/new");
+  render(<App />);
+  await userEvent.type(await screen.findByLabelText("Destination"), "Porto");
+  await userEvent.click(screen.getByRole("button", { name: "Save trip" }));
+  expect((await screen.findByRole("alert")).textContent).toBe("Enter a valid start date.");
+  await userEvent.selectOptions(screen.getByRole("combobox", { name: "App language" }), "pt-BR");
+  expect((await screen.findByRole("alert")).textContent).toBe("Informe uma data de início válida.");
+  expect((screen.getByLabelText("Destino") as HTMLInputElement).value).toBe("Porto");
+  expect(window.location.pathname).toBe("/trip/new");
   expect(fake.rows).toHaveLength(0);
 });

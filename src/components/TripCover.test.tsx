@@ -15,7 +15,7 @@ describe("Capa de viagem", () => {
   it("flag desabilitada mantém fallback sem chamar backend", () => {
     vi.stubEnv("VITE_TRIP_COVERS_ENABLED", "false");
     render(ui());
-    expect(screen.getByText("Foto do destino indisponível")).toBeTruthy();
+    expect(screen.getByText("Destination photo unavailable")).toBeTruthy();
     expect(mocks.invoke).not.toHaveBeenCalled();
   });
   it("mostra carregamento, foto acessível, crédito e reutiliza cache ao reabrir", async () => {
@@ -23,15 +23,15 @@ describe("Capa de viagem", () => {
     mocks.invoke.mockImplementation(() => new Promise((resolve) => { finish = resolve; }));
     const cache = new QueryClient();
     const first = render(ui(cache));
-    expect(screen.getByRole("status").textContent).toBe("Carregando foto...");
+    expect(screen.getByRole("status").textContent).toBe("Loading photo…");
     await act(async () => finish({ data: { status: "ready", photo }, error: null }));
-    const image = await screen.findByRole("img", { name: "Vista de Albânia" });
+    const image = await screen.findByRole("img", { name: "View of Albânia" });
     fireEvent.load(image);
     expect(image.className).toContain("opacity-100");
     expect(screen.getByRole("link", { name: "Fotógrafa de teste" }).getAttribute("href")).toBe(photo.photographerUrl);
     first.unmount();
     render(ui(cache));
-    expect(await screen.findByRole("img", { name: "Vista de Albânia" })).toBeTruthy();
+    expect(await screen.findByRole("img", { name: "View of Albânia" })).toBeTruthy();
     expect(mocks.invoke).toHaveBeenCalledTimes(1);
     expect(mocks.invoke.mock.calls[0]).toEqual(["trip-destination-cover", { body: { tripId: "trip-a" } }]);
   });
@@ -40,19 +40,19 @@ describe("Capa de viagem", () => {
     render(ui());
     fireEvent.error(await screen.findByRole("img"));
     expect(screen.queryByRole("img")).toBeNull();
-    expect(screen.getByText("Foto do destino indisponível")).toBeTruthy();
+    expect(screen.getByText("Destination photo unavailable")).toBeTruthy();
     expect(mocks.invoke).toHaveBeenCalledTimes(1);
   });
   it("erro da API não bloqueia a tela nem dispara retentativas", async () => {
     mocks.invoke.mockResolvedValue({ data: null, error: new Error("503") });
     render(ui());
-    await screen.findByText("Foto do destino indisponível");
+    await screen.findByText("Destination photo unavailable");
     expect(mocks.invoke).toHaveBeenCalledTimes(1);
   });
   it("foto de outro destino é rejeitada também no frontend", async () => {
     mocks.invoke.mockResolvedValue({ data: { status: "ready", photo }, error: null });
     render(ui(new QueryClient(), "Portugal"));
-    await screen.findByText("Foto do destino indisponível");
+    await screen.findByText("Destination photo unavailable");
     expect(screen.queryByRole("img")).toBeNull();
   });
   it("destination edit drops the previous photo immediately and reprocesses the cover", async () => {
@@ -63,7 +63,7 @@ describe("Capa de viagem", () => {
     fireEvent.load(await screen.findByRole("img"));
     view.rerender(ui(cache, "Portugal"));
     expect(screen.queryByRole("img")).toBeNull();
-    await screen.findByText("Foto do destino indisponível");
+    await screen.findByText("Destination photo unavailable");
     expect(mocks.invoke).toHaveBeenCalledTimes(2);
   });
   it("chaves de cache distinguem contas privadas", async () => {
