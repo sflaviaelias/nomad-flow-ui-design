@@ -6,7 +6,7 @@ import { Compass, Menu, X, ArrowUpRight, UserRound, LogOut } from "lucide-react"
 import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
 import { homeFocus } from "@/features/home/HomeAction";
 
-export default function HomeHeader(_props: { user?: { name?: string; avatarUrl?: string } }) {
+export default function HomeHeader({ aboutHref = "#explore" }: { user?: { name?: string; avatarUrl?: string }; aboutHref?: string }) {
   const { t } = useTranslation();
   const { user, signOut } = useSupabaseAuth();
   const [open, setOpen] = useState(false);
@@ -21,7 +21,7 @@ export default function HomeHeader(_props: { user?: { name?: string; avatarUrl?:
       </Link>
       <nav aria-label={t("home.mainNavigation")} className="hidden items-center gap-2 lg:flex">
         {user && <Link to="/trips" className={navLink}>{t("common.myTrips")}</Link>}
-        <a href="#explore" className={navLink}>{t("home.aboutGoNomad")}</a>
+        <a href={aboutHref} className={navLink}>{t("home.aboutGoNomad")}</a>
         {user ? <><Link to="/profile" className={navLink}><UserRound aria-hidden="true" className="h-4 w-4" />{t("home.myProfile")}</Link><Link to="/settings" className={navLink}>{t("home.settings")}</Link><button onClick={() => void logout()} className={navLink}><LogOut aria-hidden="true" className="h-4 w-4" />{t("common.signOut")}</button></>
           : <><Link to="/auth/login" className={navLink}>{t("common.signIn")}</Link><Link to="/auth/signup" className={`${navLink} border border-accent/30`}>{t("common.createAnAccount")}<ArrowUpRight aria-hidden="true" className="h-4 w-4" /></Link></>}
       </nav>
@@ -35,7 +35,7 @@ export default function HomeHeader(_props: { user?: { name?: string; avatarUrl?:
     {open && <nav id="home-mobile-navigation" aria-label={t("home.mobileNavigation")} className="grid gap-1 border-t border-accent/10 px-5 py-3 lg:hidden">
       {user ? <><Link to="/trips" className={navLink}>{t("common.myTrips")}</Link><Link to="/profile" className={navLink}>{t("home.myProfile")}</Link><Link to="/settings" className={navLink}>{t("home.settings")}</Link><button onClick={() => void logout()} className={navLink}>{t("common.signOut")}</button></>
         : <><Link to="/auth/signup" className={navLink}>{t("common.createAnAccount")}</Link><Link to="/auth/login" className={navLink}>{t("common.signIn")}</Link></>}
-      <a href="#explore" onClick={() => setOpen(false)} className={navLink}>{t("home.aboutGoNomad")}</a>
+      <a href={aboutHref} onClick={() => setOpen(false)} className={navLink}>{t("home.aboutGoNomad")}</a>
     </nav>}
   </header>;
 }

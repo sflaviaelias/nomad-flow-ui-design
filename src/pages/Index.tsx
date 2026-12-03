@@ -6,11 +6,17 @@ import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
 import { useTrips } from "@/hooks/useTrips";
 import { activeTrip, localDateKey } from "@/lib/trips";
 import FeaturedTrip from "@/features/home/FeaturedTrip";
+import GuestHome from "@/features/home/GuestHome";
 import HomeExplore from "@/features/home/HomeExplore";
 import { HomeAction, homeFocus } from "@/features/home/HomeAction";
 import "@/features/home/home.css";
 
 export default function Index() {
+  const { user, loading } = useSupabaseAuth();
+  return user || loading ? <AccountHome /> : <GuestHome />;
+}
+
+function AccountHome() {
   const { t } = useTranslation();
   const { user, loading: authLoading } = useSupabaseAuth();
   const trips = useTrips();

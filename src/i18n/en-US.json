@@ -325,5 +325,40 @@
     "durationUnavailable": "Duration unavailable",
     "dateUnavailable": "Date unavailable",
     "budgetUnavailable": "Budget unavailable"
+  },
+  "landing": {
+    "headline": "Plan trips around the way you work.",
+    "intro": "Go Nomad gives digital nomads one place to organize destinations, travel dates, and a budget before hitting the road.",
+    "sarajevoLocation": "Sarajevo, Bosnia and Herzegovina",
+    "oaxacaLocation": "Oaxaca, Mexico",
+    "exploreIntro": "See how a multi-city route, a month in one place, or a workation can take shape.",
+    "illustrativeTrips": "Illustrative itineraries · Read-only",
+    "whyTitle": "One place for the plans that keep you moving.",
+    "whyBody": "Planning a move while keeping up with work means juggling tabs, notes, and calendars. Go Nomad brings the basics together so you can pick up your plans whenever you need them.",
+    "availableTitle": "What you can do today",
+    "available": {
+      "destination": {
+        "title": "Save and manage trips",
+        "body": "Keep your planned and past destinations together in My trips."
+      },
+      "dates": {
+        "title": "Set and adjust travel dates",
+        "body": "Keep your arrival and departure dates with the rest of each trip."
+      },
+      "budget": {
+        "title": "Set a trip budget",
+        "body": "Save a planned amount and revisit it as your plans change."
+      }
+    },
+    "futureIntro": "These are ideas we’re exploring for future releases. They aren’t available in the trip planner today.",
+    "future": {
+      "remoteWork": "Plan around reliable internet, workspace needs, and longer stays.",
+      "localDiscovery": "Find places worth visiting and get oriented before you arrive.",
+      "community": "Exchange practical tips with people who work and travel.",
+      "aiAssistedPlanning": "Get help comparing options and organizing entry and exit requirements."
+    },
+    "signupTitle": "Give your next trip a home.",
+    "signupBody": "Create an account to save your destinations, dates, and budget in one place.",
+    "footerNavigation": "Footer navigation"
   }
 }
