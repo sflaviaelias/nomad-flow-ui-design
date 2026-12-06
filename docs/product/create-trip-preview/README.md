@@ -13,6 +13,8 @@ The captures show the running authenticated app at 1440 × 900 and 390 × 844 CS
 
 ## Run the live preview
 
+The redesigned `/trip/new` layout is also shown with the flag off or unset. In that mode the destination is entered and saved as plain text, and no autocomplete requests are sent. The steps below apply only to the separate, controlled autocomplete preview.
+
 1. Use the existing **go-nomad-dev** Supabase project and a dedicated GeoNames account with web services enabled. Set `GEONAMES_USERNAME`, `DESTINATION_PREVIEW_ORIGIN` (the exact preview origin, without a trailing slash), and `DESTINATION_PREVIEW_USER_IDS` (comma-separated nonproduction Auth user UUIDs) as Supabase function secrets. Use a protected preview origin and dedicated reviewer accounts. Keep the GeoNames account out of Vite and logs.
 2. Deploy only the `destination-autocomplete` Edge Function to go-nomad-dev using the checked-in function configuration. The function verifies the user with Supabase Auth, rejects anonymous users, and requires the configured origin and user allowlist. It fails closed when configuration is absent.
 3. Configure the preview frontend with the go-nomad-dev URL and public publishable key, plus `VITE_DESTINATION_PREVIEW_ENABLED=true`. Keep that flag disabled in other builds. Sign into a permitted test account and open `/trip/new`. Do any save/delete checks with that account's disposable trips.
