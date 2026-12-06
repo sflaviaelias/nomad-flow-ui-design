@@ -13,25 +13,28 @@ import type { DestinationOption } from "../../supabase/functions/_shared/destina
 
 type Field = "destination" | "start" | "end" | "budget";
 
-function DestinationSummary({ selected }: { selected?: DestinationOption }) {
+function DestinationSummary({ selected, manualDestination }: { selected?: DestinationOption; manualDestination?: string }) {
   const { t, i18n } = useTranslation();
   const country = selected && new Intl.DisplayNames(i18n.language, { type: "region" }).of(selected.countryCode);
+  const manual = manualDestination !== undefined;
+  const title = t(manual ? "trips.destinationSummary" : "trips.destinationSearch.summary");
+  const label = selected?.label ?? manualDestination?.trim();
   return (
-    <aside aria-label={t("trips.destinationSearch.summary")} className="overflow-hidden rounded-2xl border border-accent/20 bg-white shadow-soft lg:col-start-2 lg:row-start-1 lg:row-span-2">
+    <aside aria-label={title} className="overflow-hidden rounded-2xl border border-accent/20 bg-white shadow-soft lg:col-start-2 lg:row-start-1 lg:row-span-2">
       <div className="flex items-center justify-center bg-gradient-to-br from-cream to-terracotta-light px-4 py-4 lg:min-h-32">
         <Compass className="h-8 w-8 text-accent lg:h-12 lg:w-12" aria-hidden="true" />
       </div>
       <div className="min-w-0 p-4 sm:p-5">
-        <h2 className="text-base font-semibold">{t("trips.destinationSearch.summary")}</h2>
-        {selected ? (
+        <h2 className="text-base font-semibold">{title}</h2>
+        {label ? (
           <p className="mt-2 flex items-start gap-2 text-sm leading-relaxed">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="min-w-0 break-words">
-              <strong>{selected.label}</strong><br />
-              {t(`trips.destinationSearch.${selected.type}`)}{selected.type === "city" && country ? ` · ${country}` : ""}
+              <strong>{label}</strong>
+              {selected && <><br />{t(`trips.destinationSearch.${selected.type}`)}{selected.type === "city" && country ? ` · ${country}` : ""}</>}
             </span>
           </p>
-        ) : <p className="mt-2 text-sm">{t("trips.destinationSearch.noSelection")}</p>}
+        ) : <p className="mt-2 text-sm">{t(manual ? "trips.destinationSummaryEmpty" : "trips.destinationSearch.noSelection")}</p>}
       </div>
     </aside>
   );
@@ -67,7 +70,7 @@ export default function TripForm({ trip, onSaved, onCancel, destinationPreview =
     const form = event.currentTarget;
     function invalid(field: Field, message: string) {
       setError(message);
-      if (preview) {
+      if (!trip) {
         setInvalidField(field);
         (form.elements.namedItem(field) as HTMLElement | null)?.focus();
       }
@@ -126,7 +129,7 @@ export default function TripForm({ trip, onSaved, onCancel, destinationPreview =
     } finally { locked.current = false; if (active.current) setSaving(false); }
   }
   const currency = trip ? trip.currency : "BRL";
-  if (preview) {
+  if (!trip) {
     const fieldError = (field: Field) => invalidField === field && error ? t(error) : undefined;
     const inputErrorProps = (field: Field) => ({
       "aria-invalid": !!fieldError(field),
@@ -141,15 +144,25 @@ export default function TripForm({ trip, onSaved, onCancel, destinationPreview =
       <form noValidate onSubmit={submit} aria-busy={saving}>
         <fieldset disabled={saving} className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-10">
           <div className="min-w-0 rounded-2xl border border-accent/20 bg-white p-4 shadow-soft sm:p-6 lg:col-start-1 lg:row-start-1">
-            <TripDestinationField query={destination} selected={selectedDestination} error={fieldError("destination")}
-              onQueryChange={(value) => changeField("destination", value)}
-              onSelect={(place) => {
-                setDraft((previous) => ({ ...previous, destination: place.label, selectedDestination: place }));
-                if (invalidField === "destination") { setInvalidField(null); setError(null); }
-              }}
-            />
+            {preview ? (
+              <TripDestinationField query={destination} selected={selectedDestination} error={fieldError("destination")}
+                onQueryChange={(value) => changeField("destination", value)}
+                onSelect={(place) => {
+                  setDraft((previous) => ({ ...previous, destination: place.label, selectedDestination: place }));
+                  if (invalidField === "destination") { setInvalidField(null); setError(null); }
+                }}
+              />
+            ) : (
+              <>
+                <label htmlFor="trip-create-destination" className="mb-2 block text-sm font-semibold">{t("trips.destination")}</label>
+                <Input id="trip-create-destination" name="destination" className={tripInputClass} type="text"
+                  required value={destination} placeholder={t("trips.destinationManualPlaceholder")}
+                  {...inputErrorProps("destination")} onChange={(event) => changeField("destination", event.target.value)} />
+                {fieldMessage("destination")}
+              </>
+            )}
           </div>
-          <DestinationSummary selected={selectedDestination} />
+          {preview ? <DestinationSummary selected={selectedDestination} /> : <DestinationSummary manualDestination={destination} />}
           <div className="min-w-0 space-y-6 rounded-2xl border border-accent/20 bg-white p-4 shadow-soft sm:p-6 lg:col-start-1 lg:row-start-2">
             <fieldset>
               <legend className="mb-3 text-lg font-semibold">{t("trips.travelDates")}</legend>

@@ -53,7 +53,7 @@ describe("Jornada React com Supabase simulado", () => {
     await user.type(screen.getByLabelText(/Budget/), "2500");
     let release: () => void;
     fake.delayInsert(new Promise<void>((resolve) => { release = resolve; }));
-    const form = screen.getByRole("button", { name: "Save trip" }).closest("form");
+    const form = screen.getByRole("button", { name: "Create trip" }).closest("form");
     fireEvent.submit(form); fireEvent.submit(form);
     await waitFor(() => expect(fake.insert).toHaveBeenCalledTimes(1));
     await act(async () => release());
@@ -118,11 +118,11 @@ describe("Jornada React com Supabase simulado", () => {
     await user.type(await screen.findByLabelText("Destination"), "Recife");
     fireEvent.change(screen.getByLabelText("Start date"), { target: { value: "2030-05-01" } });
     fireEvent.change(screen.getByLabelText("End date"), { target: { value: "2030-05-15" } });
-    await user.click(screen.getByRole("button", { name: "Save trip" }));
+    await user.click(screen.getByRole("button", { name: "Create trip" }));
     expect((await screen.findByRole("alert")).textContent).toContain("We couldn’t save");
     expect((screen.getByLabelText("Destination") as HTMLInputElement).value).toBe("Recife");
     fake.failInsert(false);
-    await user.click(screen.getByRole("button", { name: "Save trip" }));
+    await user.click(screen.getByRole("button", { name: "Create trip" }));
     await screen.findByRole("heading", { name: "Recife" });
     expect(fake.rows).toHaveLength(1);
     expect(fake.insert.mock.calls[0][0].id).toBe(fake.insert.mock.calls[1][0].id);

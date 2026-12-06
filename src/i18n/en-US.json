@@ -240,6 +240,9 @@
     "createTripAction": "Create trip",
     "createTripTitle": "Plan a new trip",
     "createTripHeadline": "Where to next?",
+    "destinationManualPlaceholder": "e.g. Lisbon, Portugal",
+    "destinationSummary": "Destination preview",
+    "destinationSummaryEmpty": "Enter a destination to see it here.",
     "destinationSearch": {
       "placeholder": "Search for a country or city",
       "hint": "Enter at least 3 characters and choose a result.",

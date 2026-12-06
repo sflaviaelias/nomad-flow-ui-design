@@ -308,7 +308,7 @@ it("localizes authenticated validation in place and leaves the user's trip draft
   window.history.replaceState(null, "", "/trip/new");
   render(<App />);
   await userEvent.type(await screen.findByLabelText("Destination"), "Porto");
-  await userEvent.click(screen.getByRole("button", { name: "Save trip" }));
+  await userEvent.click(screen.getByRole("button", { name: "Create trip" }));
   expect((await screen.findByRole("alert")).textContent).toBe("Enter a valid start date.");
   await userEvent.selectOptions(screen.getByRole("combobox", { name: "App language" }), "pt-BR");
   expect((await screen.findByRole("alert")).textContent).toBe("Informe uma data de início válida.");

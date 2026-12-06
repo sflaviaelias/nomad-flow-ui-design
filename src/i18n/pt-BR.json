@@ -240,6 +240,9 @@
     "createTripAction": "Criar viagem",
     "createTripTitle": "Planeje uma nova viagem",
     "createTripHeadline": "Para onde vamos?",
+    "destinationManualPlaceholder": "Ex.: Lisboa, Portugal",
+    "destinationSummary": "Prévia do destino",
+    "destinationSummaryEmpty": "Digite um destino para vê-lo aqui.",
     "destinationSearch": {
       "placeholder": "Busque um país ou cidade",
       "hint": "Digite pelo menos 3 caracteres e escolha um resultado.",

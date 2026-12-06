@@ -38,6 +38,38 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
+it.each([undefined, "false"])("uses the redesigned form and saves manual destinations when autocomplete is %s", async (flag) => {
+  vi.stubEnv("VITE_DESTINATION_PREVIEW_ENABLED", flag);
+  const user = userEvent.setup();
+  const view = render(<App />);
+  expect(await screen.findByRole("heading", { name: "Where to next?" })).toBeTruthy();
+  const field = screen.getByRole<HTMLInputElement>("textbox", { name: "Destination" });
+  const submit = screen.getByRole("button", { name: "Create trip" });
+  const summary = screen.getByRole("complementary", { name: "Destination preview" });
+  expect(within(summary).getByText("Enter a destination to see it here.")).toBeTruthy();
+  await user.click(submit);
+  expect(document.activeElement).toBe(field);
+  expect(field.getAttribute("aria-invalid")).toBe("true");
+  expect(fake.insert).not.toHaveBeenCalled();
+
+  await user.type(field, "Fortaleza, Brasil");
+  expect(within(summary).getByText("Fortaleza, Brasil")).toBeTruthy();
+  expect(screen.queryByRole("combobox", { name: "Destination" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "GeoNames" })).toBeNull();
+  fireEvent.change(screen.getByLabelText("Start date"), { target: { value: "2030-05-10" } });
+  fireEvent.change(screen.getByLabelText("End date"), { target: { value: "2030-05-11" } });
+  await user.type(screen.getByRole("spinbutton"), "150");
+  view.unmount();
+
+  render(<App />);
+  expect((await screen.findByRole<HTMLInputElement>("textbox", { name: "Destination" })).value).toBe("Fortaleza, Brasil");
+  await user.click(screen.getByRole("button", { name: "Create trip" }));
+  await screen.findByRole("heading", { name: "Fortaleza, Brasil" });
+  expect(fake.insert).toHaveBeenCalledTimes(1);
+  expect(fake.rows[0]).toMatchObject({ destination: "Fortaleza, Brasil", budget: 150, currency: "BRL" });
+  expect(search).not.toHaveBeenCalled();
+});
+
 it("requires a real selection, allows keyboard selection, restores its ID from draft and saves BRL text", async () => {
   search.mockResolvedValue([lisbon]);
   const user = userEvent.setup();

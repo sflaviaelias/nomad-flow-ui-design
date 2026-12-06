@@ -45,7 +45,7 @@ describe("Navegação de criação e detalhes", () => {
     fireEvent.change(screen.getByLabelText("Start date"), { target: { value: "2030-05-01" } });
     fireEvent.change(screen.getByLabelText("End date"), { target: { value: "2030-05-12" } });
     await user.type(screen.getByLabelText(/Budget/), "4500");
-    await user.click(screen.getByRole("link", { name: "My trips" }));
+    await user.click(screen.getByRole("link", { name: "Back to My trips" }));
     await user.click(await screen.findByRole("link", { name: "Create a trip" }));
     for (const [label, expected] of [["Destination", "Albânia"], ["Start date", "2030-05-01"], ["End date", "2030-05-12"], [/Budget/, "4500"]] as const) {
       expect((screen.getByLabelText(label) as HTMLInputElement).value).toBe(expected);
@@ -73,7 +73,7 @@ describe("Navegação de criação e detalhes", () => {
     await user.type(screen.getByLabelText("Destination"), "Albânia");
     fireEvent.change(screen.getByLabelText("Start date"), { target: { value: "2030-05-01" } });
     fireEvent.change(screen.getByLabelText("End date"), { target: { value: "2030-05-12" } });
-    await user.click(screen.getByRole("button", { name: "Save trip" }));
+    await user.click(screen.getByRole("button", { name: "Create trip" }));
     await screen.findByRole("heading", { name: "Albânia" });
     expect(sessionStorage.getItem(`${TRIP_DRAFT_PREFIX}user-1`)).toBeNull();
     act(() => window.history.back());
