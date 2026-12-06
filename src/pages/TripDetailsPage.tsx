@@ -1,13 +1,14 @@
 import AppLanguageSelect from "@/components/AppLanguageSelect";
 import { DEFAULT_LANGUAGE, supportedLanguage } from "@/i18n/language";
 import { useTranslation } from "react-i18next";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import DeleteTripButton from "@/components/DeleteTripButton";
 import TripForm from "@/components/TripForm";
-import { useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { CalendarDays, Clock3, MapPin, NotebookPen, Wallet } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import TripCover from "@/components/TripCover";
+import { useTripOrigin } from "@/components/TripNavigationLayout";
 import { useTrip } from "@/hooks/useTrips";
 import { Button } from "@/components/ui/button";
 import { tripBudget, tripDate, tripDuration, tripStatus } from "@/lib/trip-presentation";
@@ -17,11 +18,19 @@ export default function TripDetailsPage() {
   const [editing, setEditing] = useState(false);
   const [saved, setSaved] = useState(false);
   const { tripId } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const origin = useTripOrigin();
+  const heading = useRef<HTMLHeadingElement>(null);
   const trip = useTrip(tripId);
+  useEffect(() => { heading.current?.focus(); }, [location.key]);
+
+  const cameFromList = origin.current?.tripId === tripId && origin.current?.entryKey === location.state?.tripListEntry
+    && !!location.state?.tripListEntry;
   const data = trip.data;
   const status = data && tripStatus(data.start_date, data.end_date, undefined, locale);
   return <div className="min-h-screen bg-background pb-12 text-accent">
-    <PageHeader title={t("trips.tripDetails")} rightAction={<AppLanguageSelect />} showBack backTo="/trips" backLabel={t("trips.backToMyTrips")} />
+    <PageHeader title={t("trips.tripDetails")} titleRef={heading} titleClassName="text-accent" onBack={cameFromList ? () => navigate(-1) : undefined} rightAction={<AppLanguageSelect />} showBack backTo="/trips" backLabel={t("trips.backToMyTrips")} />
     <main className="mx-auto max-w-6xl px-5 py-6 sm:px-8 sm:py-8">
       {trip.isLoading ? <div role="status"><p className="mb-4">{t("trips.loadingTrip")}</p><div aria-hidden="true" className="h-80 animate-pulse rounded-3xl bg-terracotta-light motion-reduce:animate-none" /></div>
         : trip.isError ? <div role="alert" className="rounded-2xl border border-terracotta/20 bg-white p-6"><p>{t("trips.detailFailed")}</p><Button className="mt-4 bg-terracotta-dark text-white hover:bg-accent" onClick={() => void trip.refetch()}>{t("common.tryAgain")}</Button></div>

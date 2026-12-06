@@ -36,6 +36,7 @@ import { useOnboardingFlow } from "@/hooks/useOnboardingFlow";
 import { AuthProvider } from "@/contexts/AuthProvider";
 import ConfirmEmailPage from "@/features/auth/ConfirmEmailPage";
 import TripDetailsPage from "@/pages/TripDetailsPage";
+import TripNavigationLayout from "@/components/TripNavigationLayout";
 import DemoTripCollection from "@/features/entry/DemoTripCollection";
 import DemoTripPage from "@/features/entry/DemoTripPage";
 
@@ -56,8 +57,11 @@ function AppWrapper() {
           <Route path="/auth/login" element={<LoginScreen />} />
           <Route path="/auth" element={<Navigate replace to="/auth/login" />} />
           <Route path="/auth/confirm" element={<ConfirmEmailPage />} />
-          <Route path="/trips" element={<RequireAuth><NextTripsPage /></RequireAuth>} />
-          <Route path="/trip/:tripId" element={<RequireAuth><TripDetailsPage /></RequireAuth>} />
+          <Route element={<RequireAuth><TripNavigationLayout /></RequireAuth>}>
+            <Route path="/trips" element={<NextTripsPage />} />
+            <Route path="/trips/upcoming" element={<NextTripsPage />} />
+            <Route path="/trip/:tripId" element={<TripDetailsPage />} />
+          </Route>
           <Route path="/active-trip" element={<RequireAuth><ActiveTripDetailsPage /></RequireAuth>} />
 
           {/* Home is the public introduction; private routes retain RequireAuth. */}
@@ -107,14 +111,6 @@ function AppWrapper() {
             element={
               <RequireAuth>
                 <ActiveTripDetailsPage />
-              </RequireAuth>
-            }
-          />
-          <Route
-            path="/trips/upcoming"
-            element={
-              <RequireAuth>
-                <NextTripsPage />
               </RequireAuth>
             }
           />

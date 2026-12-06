@@ -68,7 +68,7 @@ describe("Jornada React com Supabase simulado", () => {
     expect(screen.queryByText("Porto")).toBeNull();
     await user.click(screen.getByRole("link", { name: /Sign in/ }));
     await enter();
-    await user.click(await screen.findByRole("link", { name: "Porto" }));
+    await user.click(await screen.findByRole("link", { name: "View trip to Porto" }));
     await screen.findByRole("heading", { name: "Porto" });
     expect(window.location.pathname).toBe(`/trip/${id}`);
     expect(fake.rows).toHaveLength(1);
