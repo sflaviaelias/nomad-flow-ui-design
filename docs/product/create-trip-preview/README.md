@@ -1,0 +1,26 @@
+# GN-UX-07 Phase 2 · Controlled Create Trip preview
+
+[PM approval](https://github.com/sflaviaelias/nomad-flow-ui-design/issues/42#issuecomment-7464198930) · [Provider validation #41](https://github.com/sflaviaelias/nomad-flow-ui-design/issues/41)
+
+## Before and after
+
+The captures show the running authenticated app at 1440 × 900 and 390 × 844 CSS px, with the same destination, dates and BRL amount. Before is the deployment-branch UI. After is this branch with the preview flag enabled, using the real Edge handler and deterministic responses in place of upstream GeoNames and Supabase Auth. The screenshots verify the UI and never represent live provider results.
+
+| Viewport | Before | After |
+| --- | --- | --- |
+| Desktop | [1440 px before](before-desktop.png) | [1440 px after](after-desktop.png) |
+| Mobile | [390 px before](before-mobile.png) | [390 px after](after-mobile.png) |
+
+## Run the live preview
+
+1. Use the existing **go-nomad-dev** Supabase project and a dedicated GeoNames account with web services enabled. Set `GEONAMES_USERNAME`, `DESTINATION_PREVIEW_ORIGIN` (the exact preview origin, without a trailing slash), and `DESTINATION_PREVIEW_USER_IDS` (comma-separated nonproduction Auth user UUIDs) as Supabase function secrets. Use a protected preview origin and dedicated reviewer accounts. Keep the GeoNames account out of Vite and logs.
+2. Deploy only the `destination-autocomplete` Edge Function to go-nomad-dev using the checked-in function configuration. The function verifies the user with Supabase Auth, rejects anonymous users, and requires the configured origin and user allowlist. It fails closed when configuration is absent.
+3. Configure the preview frontend with the go-nomad-dev URL and public publishable key, plus `VITE_DESTINATION_PREVIEW_ENABLED=true`. Keep that flag disabled in other builds. Sign into a permitted test account and open `/trip/new`. Do any save/delete checks with that account's disposable trips.
+4. Type **Kazakhstan / Cazaquistão**, **Alm / Almaty**, **Lisboa / Lisbon**, **Paris**, **São Paulo / Sao Paulo**, a nonsense term and an empty query. In each locale record result order, city/country, region, provider ID, and whether the intended result is in the top five. Check plausible Paris variants and confirm language aliases retain the same provider ID. In the network panel record debounce separately from response time, distinguish cached requests, and record p50/p95 and failure counts across low-volume samples. Use the fixture tests for deliberate 429 and failure checks. Confirm a successful save retains the readable label and BRL and that Edit Trip still opens.
+5. The preview has a five-minute bounded cache, a 20 requests/minute limit per user, a 100 uncached calls/hour limit per warm isolate, and cooldown on provider throttling. Isolates and restarts have independent counters. A shared limiter and real quota measurements are prerequisites to enabling this beyond the controlled allowlist.
+
+## Data compatibility and proposed migration
+
+A destination must be explicitly selected in the preview. Its typed GeoNames identity stays in the account-scoped session draft. The existing `trips.destination` column still receives the readable label. The preview saves through the same BRL create flow and keeps the edit path and historical trips compatible. No schema changes are part of this PR.
+
+**Separate proposal for PM/technical review:** If durable identity is required before rollout, add nullable `destination_provider` and `destination_provider_id` columns to `trips`, with a paired-values check. Preserve `destination` as the display and legacy fallback. Write the label and identity together, and clear the pair atomically on free-text edits or replace it when typed edit support is approved. Leave existing rows null unless individually resolved. Later a separately reviewed ordered-stop migration can carry the verified identity into position one. No migration has been created or executed.

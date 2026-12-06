@@ -237,6 +237,26 @@
     "signOutWarningDetails": "We couldn’t confirm sign-out on the server. Your local session was cleared."
   },
   "trips": {
+    "createTripAction": "Create trip",
+    "createTripTitle": "Plan a new trip",
+    "createTripHeadline": "Where to next?",
+    "destinationSearch": {
+      "placeholder": "Search for a country or city",
+      "hint": "Enter at least 3 characters and choose a result.",
+      "searching": "Searching destinations…",
+      "results_one": "{{count}} suggestion available.",
+      "results_other": "{{count}} suggestions available.",
+      "empty": "No destinations found. Try another spelling or add the country.",
+      "failed": "Destination search is unavailable. Try again.",
+      "limited": "Too many searches. Please wait before trying again.",
+      "suggestions": "Destination suggestions",
+      "credit": "Place data:",
+      "country": "Country",
+      "summary": "Selected destination",
+      "noSelection": "Choose a destination to see it here.",
+      "selectionRequired": "Choose a country or city from the search results.",
+      "city": "City"
+    },
     "sections": {
       "inProgress": "In progress",
       "upcoming": "Upcoming",

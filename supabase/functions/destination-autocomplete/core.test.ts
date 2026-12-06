@@ -1,0 +1,78 @@
+import { describe, expect, it, vi } from "vitest";
+import { normalizePlaces, searchGeoNames, ProviderError } from "./core";
+import { createDestinationHandler } from "./handler";
+
+const paris = { geonameId: 2988507, name: "Paris", fcode: "PPLC", countryCode: "FR", adminName1: "Île-de-France", lat: "48.85", lng: "2.35" };
+const texas = { geonameId: 4717560, name: "Paris", fcode: "PPL", countryCode: "US", adminName1: "Texas" };
+const kazakhstan = { geonameId: 1522867, name: "Kazakhstan", fcode: "PCLI", countryCode: "KZ" };
+const almaty = { geonameId: 1526384, name: "Almaty", fcode: "PPLA", countryCode: "KZ", adminName1: "Almaty" };
+const lisbon = { geonameId: 2267057, name: "Lisboa", toponymName: "Lisbon", fcode: "PPLC", countryCode: "PT" };
+
+describe("GeoNames adapter", () => {
+  it("disambiguates cities, distinguishes countries and localizes labels without changing IDs", () => {
+    const rows = [paris, texas, kazakhstan, almaty, lisbon, paris, { ...paris, fcode: "ADM1" }];
+    expect(normalizePlaces(rows, "pt").map(({ label, type, providerId }) => [label, type, providerId])).toEqual([
+      ["Paris, Île-de-France, França", "city", "2988507"],
+      ["Paris, Texas, Estados Unidos", "city", "4717560"],
+      ["Cazaquistão", "country", "1522867"],
+      ["Almaty, Cazaquistão", "city", "1526384"],
+      ["Lisboa, Portugal", "city", "2267057"],
+    ]);
+    expect(normalizePlaces([kazakhstan], "en")[0].label).toBe("Kazakhstan");
+  });
+
+  it("encodes accents and restricts provider feature types", async () => {
+    const http = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ geonames: [] }));
+    await expect(searchGeoNames("São Paulo", "pt", "test-account", http)).resolves.toEqual([]);
+    const url = new URL(String(http.mock.calls[0][0]));
+    expect(url.searchParams.get("name_startsWith")).toBe("São Paulo");
+    expect(url.searchParams.get("lang")).toBe("pt");
+    expect(url.searchParams.getAll("featureCode")).toEqual(expect.arrayContaining(["PCLI", "PPLC", "PPL"]));
+  });
+
+  it.each([
+    [200, { status: { value: 19 } }, 429],
+    [429, {}, 429],
+    [503, {}, 502],
+    [200, { unexpected: true }, 502],
+  ])("maps upstream HTTP %i payload %j to %i", async (status, data, mapped) => {
+    const http = vi.fn<typeof fetch>().mockResolvedValue(Response.json(data, { status }));
+    await expect(searchGeoNames("Paris", "en", "test-account", http)).rejects.toMatchObject({ status: mapped });
+  });
+});
+
+const origin = "https://preview.example";
+const makeRequest = (query: string, token = "allowed", requestedOrigin = origin) => new Request("https://edge.example", {
+  method: "POST",
+  headers: { origin: requestedOrigin, Authorization: `Bearer ${token}`, "content-type": "application/json" },
+  body: JSON.stringify({ query, language: "en" }),
+});
+const authenticate = async (token: string) => token === "invalid" ? null : token;
+
+it("checks origin and authenticated allowlist before querying and skips short search text", async () => {
+  const search = vi.fn().mockResolvedValue([]);
+  const handler = createDestinationHandler({ origin, allowedUsers: new Set(["allowed"]), authenticate, search });
+  expect((await handler(makeRequest("Paris", "allowed", "https://other.example"))).status).toBe(403);
+  expect((await handler(makeRequest("Paris", "invalid"))).status).toBe(401);
+  expect((await handler(makeRequest("Paris", "other"))).status).toBe(403);
+  expect(await (await handler(makeRequest(" "))).json()).toEqual({ places: [] });
+  expect(search).not.toHaveBeenCalled();
+});
+
+it("caches normalized requests and limits repeated searches", async () => {
+  const search = vi.fn().mockResolvedValue([]);
+  const handler = createDestinationHandler({ origin, allowedUsers: new Set(["allowed"]), authenticate, search });
+  for (let i = 0; i < 20; i++) expect((await handler(makeRequest(i % 2 ? " Paris " : "paris"))).status).toBe(200);
+  expect(search).toHaveBeenCalledTimes(1);
+  const throttled = await handler(makeRequest("Almaty"));
+  expect(throttled.status).toBe(429);
+  expect(Number(throttled.headers.get("Retry-After"))).toBeGreaterThan(0);
+});
+
+it("backs off on provider throttling without doing another upstream request", async () => {
+  const search = vi.fn().mockRejectedValue(new ProviderError(429));
+  const handler = createDestinationHandler({ origin, allowedUsers: new Set(["allowed"]), authenticate, search });
+  expect((await handler(makeRequest("Paris"))).status).toBe(429);
+  expect((await handler(makeRequest("Lisbon"))).status).toBe(429);
+  expect(search).toHaveBeenCalledTimes(1);
+});
