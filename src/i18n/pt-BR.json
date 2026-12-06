@@ -280,7 +280,7 @@
     "deletingTrip": "Excluindo viagem...",
     "confirmDeletion": "Confirmar exclusão",
     "planANewTrip": "Programar Nova Viagem",
-    "viewDestinationDetails": "Ver detalhes de {{destination}}",
+    "viewDestinationDetails": "Ver viagem para {{destination}}",
     "deleteTitle": "Excluir a viagem para {{destination}}?",
     "deleteDescription": "A viagem para {{destination}}, suas despesas e sua capa serão removidas. Esta ação não pode ser desfeita.",
     "optionalBudget": "Orçamento em {{currency}} (opcional)",
@@ -299,6 +299,8 @@
     "saveFailed": "Não foi possível salvar. Seus campos foram preservados; tente novamente.",
     "updateFailed": "Não foi possível salvar as alterações. Seus campos foram preservados; tente novamente.",
     "deleteFailed": "Não foi possível confirmar a exclusão. Atualize a página ou tente novamente.",
+    "refreshFailed": "Não foi possível atualizar suas viagens. Mostrando a última lista carregada.",
+    "retrying": "Tentando novamente…",
     "listFailed": "Não foi possível carregar suas viagens.",
     "detailFailed": "Não foi possível carregar esta viagem."
   },

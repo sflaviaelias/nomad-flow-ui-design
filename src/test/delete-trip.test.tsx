@@ -51,8 +51,8 @@ it("deletes only the confirmed trip, returns to /trips and stays deleted across 
   await act(async () => release());
   await screen.findByRole("heading", { name: "My trips" });
   expect(window.location.pathname).toBe("/trips");
-  expect(screen.queryByRole("link", { name: "Albânia" })).toBeNull();
-  expect(await screen.findByRole("link", { name: "Portugal" })).toBeTruthy();
+  expect(screen.queryByRole("link", { name: "View trip to Albânia" })).toBeNull();
+  expect(await screen.findByRole("link", { name: "View trip to Portugal" })).toBeTruthy();
   expect(fake.remove.mock.calls[0][0]).toEqual([["id", "trip-a"], ["user_id", "user-1"]]);
   expect(fake.rows.map((r) => r.id)).toEqual(["trip-b"]);
   view.unmount();

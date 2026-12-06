@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import App from "@/App";
@@ -57,6 +57,43 @@ it("shows ordered trip sections and highlights the first active and upcoming tri
   expect(screen.getByRole("region", { name: "Próximas" })).toBe(upcoming);
   expect(screen.getByRole("region", { name: "Anteriores" })).toBe(past);
   expect(within(pastCard).getByText("Anterior")).toBeTruthy();
+  expect(within(pastCard).getByRole("link", { name: "Ver viagem para Tokyo" })).toBeTruthy();
   expect(within(active).getByText("Viagem ativa")).toBeTruthy();
   expect(within(upcoming).getByText("Próxima viagem")).toBeTruthy();
+});
+
+it("offers one detail link and restores keyboard focus after header Back and browser Back", async () => {
+  fake.reset();
+  fake.register();
+  window.history.replaceState(null, "", "/trips");
+  for (const [id, destination] of [["first", "Recife"], ["second", "Salvador"]]) {
+    await createTrip("user-1", {
+      destination, start_date: dateOffset(2), end_date: dateOffset(4), budget: null, currency: "BRL",
+    }, id);
+  }
+
+  const user = userEvent.setup();
+  render(<App />);
+  const linkName = "View trip to Salvador";
+  const link = await screen.findByRole("link", { name: linkName });
+  expect(within(link.closest("article")!).getAllByRole("link")).toEqual([link]);
+  expect(link.textContent).toContain("View trip");
+
+  link.focus();
+  await user.keyboard("{Enter}");
+  const heading = await screen.findByRole("heading", { level: 1, name: "Trip details" });
+  expect(document.activeElement).toBe(heading);
+  expect(heading.tabIndex).toBe(-1);
+
+  const back = screen.getByRole("button", { name: "Back to My trips" });
+  back.focus();
+  await user.keyboard("{Enter}");
+  const restoredLink = await screen.findByRole("link", { name: linkName });
+  await waitFor(() => expect(document.activeElement).toBe(restoredLink));
+
+  await user.keyboard("{Enter}");
+  await screen.findByRole("heading", { level: 1, name: "Trip details" });
+  act(() => window.history.back());
+  const browserRestoredLink = await screen.findByRole("link", { name: linkName });
+  await waitFor(() => expect(document.activeElement).toBe(browserRestoredLink));
 });

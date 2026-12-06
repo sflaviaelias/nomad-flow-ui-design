@@ -280,7 +280,7 @@
     "deletingTrip": "Deleting trip…",
     "confirmDeletion": "Confirm deletion",
     "planANewTrip": "Plan a new trip",
-    "viewDestinationDetails": "View details for {{destination}}",
+    "viewDestinationDetails": "View trip to {{destination}}",
     "deleteTitle": "Delete the trip to {{destination}}?",
     "deleteDescription": "This will remove the trip to {{destination}}, its expenses, and its cover. This action can’t be undone.",
     "optionalBudget": "Budget in {{currency}} (optional)",
@@ -299,6 +299,8 @@
     "saveFailed": "We couldn’t save your trip. Your changes are still here. Try again.",
     "updateFailed": "We couldn’t save your changes. Your changes are still here. Try again.",
     "deleteFailed": "We couldn’t confirm deletion. Refresh the page or try again.",
+    "refreshFailed": "We couldn’t refresh your trips. Showing your last saved list.",
+    "retrying": "Retrying…",
     "listFailed": "We couldn’t load your trips.",
     "detailFailed": "We couldn’t load this trip."
   },

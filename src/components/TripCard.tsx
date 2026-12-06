@@ -1,3 +1,4 @@
+import type { MouseEventHandler } from "react";
 import { ArrowRight, CalendarDays, Wallet } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -11,9 +12,12 @@ type TripCardProps = {
   locale: AppLanguage;
   today: string;
   highlight?: "inProgress" | "upcoming";
+  detailLinkId?: string;
+  originKey?: string;
+  onOpen?: MouseEventHandler<HTMLAnchorElement>;
 };
 
-export default function TripCard({ trip, locale, today, highlight }: TripCardProps) {
+export default function TripCard({ trip, locale, today, highlight, detailLinkId, originKey, onOpen }: TripCardProps) {
   const { t } = useTranslation();
   const status = tripStatus(trip.start_date, trip.end_date, today, locale);
   const detailPath = `/trip/${trip.id}`;
@@ -29,9 +33,7 @@ export default function TripCard({ trip, locale, today, highlight }: TripCardPro
           <span className="text-xs text-accent/80">{tripDuration(trip.start_date, trip.end_date, locale)}</span>
         </div>
         <h4 className="break-words text-2xl font-semibold leading-tight tracking-tight">
-          <Link to={detailPath} className="rounded hover:text-terracotta-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta-dark">
-            {trip.destination}
-          </Link>
+          {trip.destination}
         </h4>
         <p className="flex items-start gap-2 text-xs leading-relaxed text-accent/80">
           <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-terracotta-dark" aria-hidden="true" />
@@ -47,7 +49,7 @@ export default function TripCard({ trip, locale, today, highlight }: TripCardPro
             </p>
             <p className="mt-1 break-words text-base font-semibold">{tripBudget(trip.budget, trip.currency, locale)}</p>
           </div>
-          <Link to={detailPath} aria-label={t("trips.viewDestinationDetails", { destination: trip.destination })} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-terracotta-dark hover:bg-terracotta-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta-dark">
+          <Link id={detailLinkId} to={detailPath} state={originKey ? { tripListEntry: originKey } : undefined} onClick={onOpen} aria-label={t("trips.viewDestinationDetails", { destination: trip.destination })} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-terracotta-dark hover:bg-terracotta-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta-dark">
             {t("trips.viewTrip")}<ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
