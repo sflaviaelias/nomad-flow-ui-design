@@ -27,7 +27,7 @@ export function tripStatus(start: string, end: string, today = localDateKey(), l
   const t = i18n.getFixedT(locale);
   const phase = tripPhase(start, end, today);
   if (phase === "upcoming") return { label: t("tripFormat.planned"), className: "bg-terracotta-light text-accent" };
-  if (phase === "past") return { label: t("tripFormat.completed"), className: "bg-background-dark text-accent" };
+  if (phase === "past") return { label: t("tripFormat.past"), className: "bg-background-dark text-accent" };
   return { label: t("tripFormat.inProgress"), className: "bg-accent text-white" };
 }
 export function tripDuration(start: string, end: string, locale: AppLanguage = "pt-BR") {

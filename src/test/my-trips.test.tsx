@@ -46,7 +46,9 @@ it("shows ordered trip sections and highlights the first active and upcoming tri
   expect(within(screen.getByRole("main")).getAllByRole("region")).toEqual([active, upcoming, past]);
   expect(within(active).getAllByRole("heading", { level: 4 }).map((heading) => heading.textContent)).toEqual(["Salvador", "Manaus"]);
   expect(within(upcoming).getAllByRole("heading", { level: 4 }).map((heading) => heading.textContent)).toEqual(["Recife", "Lisbon"]);
-  expect(within(past).getByRole("heading", { name: "Tokyo" })).toBeTruthy();
+  const pastCard = within(past).getByRole("article");
+  expect(within(pastCard).getByRole("heading", { name: "Tokyo" })).toBeTruthy();
+  expect(within(pastCard).getByText("Past")).toBeTruthy();
   expect(within(within(active).getAllByRole("article")[0]).getByText("Active trip")).toBeTruthy();
   expect(within(within(upcoming).getAllByRole("article")[0]).getByText("Next trip")).toBeTruthy();
 
@@ -54,6 +56,7 @@ it("shows ordered trip sections and highlights the first active and upcoming tri
   expect(await screen.findByRole("region", { name: "Em andamento" })).toBe(active);
   expect(screen.getByRole("region", { name: "Próximas" })).toBe(upcoming);
   expect(screen.getByRole("region", { name: "Anteriores" })).toBe(past);
+  expect(within(pastCard).getByText("Anterior")).toBeTruthy();
   expect(within(active).getByText("Viagem ativa")).toBeTruthy();
   expect(within(upcoming).getByText("Próxima viagem")).toBeTruthy();
 });

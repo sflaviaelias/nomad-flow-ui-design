@@ -327,7 +327,7 @@
   },
   "tripFormat": {
     "planned": "Planejada",
-    "completed": "Concluída",
+    "past": "Anterior",
     "inProgress": "Em viagem",
     "days_one": "{{count}} dia",
     "days_other": "{{count}} dias",

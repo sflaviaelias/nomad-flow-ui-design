@@ -12,7 +12,8 @@ describe("Apresentação pt-BR das viagens", () => {
   it("distingue status, incluindo limites das datas", () => {
     expect(tripStatus("2030-05-01", "2030-05-15", "2030-04-30").label).toBe("Planejada");
     for (const date of ["2030-05-01", "2030-05-15"]) expect(tripStatus("2030-05-01", "2030-05-15", date).label).toBe("Em viagem");
-    expect(tripStatus("2030-05-01", "2030-05-15", "2030-05-16").label).toBe("Concluída");
+    expect(tripStatus("2030-05-01", "2030-05-15", "2030-05-16").label).toBe("Anterior");
+    expect(tripStatus("2030-05-01", "2030-05-15", "2030-05-16", "en-US").label).toBe("Past");
   });
   it("formata orçamento zero, ausente e moedas diferentes", () => {
     expect(tripBudget(2500.5, "BRL").replace(/\s/g, " ")).toBe("R$ 2.500,50");
