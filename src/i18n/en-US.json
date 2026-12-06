@@ -237,6 +237,15 @@
     "signOutWarningDetails": "We couldn’t confirm sign-out on the server. Your local session was cleared."
   },
   "trips": {
+    "sections": {
+      "inProgress": "In progress",
+      "upcoming": "Upcoming",
+      "past": "Past"
+    },
+    "highlights": {
+      "inProgress": "Active trip",
+      "upcoming": "Next trip"
+    },
     "yourPlans": "Your plans",
     "yourNextAdventure": "Your next adventure",
     "reviewYourPlansOrStartA": "Review your plans or start a new trip.",
