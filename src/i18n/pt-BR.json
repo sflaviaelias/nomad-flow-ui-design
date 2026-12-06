@@ -237,6 +237,15 @@
     "signOutWarningDetails": "Não foi possível confirmar a revogação no servidor. Seus dados locais foram removidos."
   },
   "trips": {
+    "sections": {
+      "inProgress": "Em andamento",
+      "upcoming": "Próximas",
+      "past": "Anteriores"
+    },
+    "highlights": {
+      "inProgress": "Viagem ativa",
+      "upcoming": "Próxima viagem"
+    },
     "yourPlans": "Seus planos",
     "yourNextAdventure": "O próximo capítulo é seu.",
     "reviewYourPlansOrStartA": "Consulte seus planos ou comece uma nova viagem.",
@@ -318,7 +327,7 @@
   },
   "tripFormat": {
     "planned": "Planejada",
-    "completed": "Concluída",
+    "past": "Anterior",
     "inProgress": "Em viagem",
     "days_one": "{{count}} dia",
     "days_other": "{{count}} dias",

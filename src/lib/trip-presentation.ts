@@ -1,10 +1,33 @@
 import i18n from "@/i18n/config";
 import type { AppLanguage } from "@/i18n/language";
-import { localDateKey } from "./trips";
+import { localDateKey, type Trip } from "./trips";
+function tripPhase(start: string, end: string, today: string) {
+  if (today < start) return "upcoming";
+  if (today > end) return "past";
+  return "inProgress";
+}
+
+export function groupTrips<T extends Pick<Trip, "id" | "start_date" | "end_date">>(
+  trips: readonly T[],
+  today = localDateKey(),
+) {
+  const groups = { inProgress: [] as T[], upcoming: [] as T[], past: [] as T[] };
+  for (const trip of trips) {
+    groups[tripPhase(trip.start_date, trip.end_date, today)].push(trip);
+  }
+
+  // Match Home's preference for the most recently started active trip.
+  groups.inProgress.sort((a, b) => b.start_date.localeCompare(a.start_date) || a.id.localeCompare(b.id));
+  groups.upcoming.sort((a, b) => a.start_date.localeCompare(b.start_date) || a.id.localeCompare(b.id));
+  groups.past.sort((a, b) => b.end_date.localeCompare(a.end_date) || b.start_date.localeCompare(a.start_date) || a.id.localeCompare(b.id));
+  return groups;
+}
+
 export function tripStatus(start: string, end: string, today = localDateKey(), locale: AppLanguage = "pt-BR") {
   const t = i18n.getFixedT(locale);
-  if (today < start) return { label: t("tripFormat.planned"), className: "bg-terracotta-light text-accent" };
-  if (today > end) return { label: t("tripFormat.completed"), className: "bg-background-dark text-accent" };
+  const phase = tripPhase(start, end, today);
+  if (phase === "upcoming") return { label: t("tripFormat.planned"), className: "bg-terracotta-light text-accent" };
+  if (phase === "past") return { label: t("tripFormat.past"), className: "bg-background-dark text-accent" };
   return { label: t("tripFormat.inProgress"), className: "bg-accent text-white" };
 }
 export function tripDuration(start: string, end: string, locale: AppLanguage = "pt-BR") {
