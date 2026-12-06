@@ -7,3 +7,7 @@ verify_jwt = false
 [functions.travel-ai-wizard]
 verify_jwt = false
 
+
+[functions.destination-autocomplete]
+# The handler validates user tokens with Supabase Auth and enforces a preview allowlist.
+verify_jwt = false

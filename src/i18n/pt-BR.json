@@ -237,6 +237,26 @@
     "signOutWarningDetails": "Não foi possível confirmar a revogação no servidor. Seus dados locais foram removidos."
   },
   "trips": {
+    "createTripAction": "Criar viagem",
+    "createTripTitle": "Planeje uma nova viagem",
+    "createTripHeadline": "Para onde vamos?",
+    "destinationSearch": {
+      "placeholder": "Busque um país ou cidade",
+      "hint": "Digite pelo menos 3 caracteres e escolha um resultado.",
+      "searching": "Buscando destinos…",
+      "results_one": "{{count}} sugestão disponível.",
+      "results_other": "{{count}} sugestões disponíveis.",
+      "empty": "Nenhum destino encontrado. Tente outra grafia ou inclua o país.",
+      "failed": "A busca de destinos está indisponível. Tente novamente.",
+      "limited": "Muitas buscas. Aguarde antes de tentar novamente.",
+      "suggestions": "Sugestões de destino",
+      "credit": "Dados de lugares:",
+      "country": "País",
+      "summary": "Destino selecionado",
+      "noSelection": "Escolha um destino para vê-lo aqui.",
+      "selectionRequired": "Escolha um país ou cidade nos resultados da busca.",
+      "city": "Cidade"
+    },
     "sections": {
       "inProgress": "Em andamento",
       "upcoming": "Próximas",
