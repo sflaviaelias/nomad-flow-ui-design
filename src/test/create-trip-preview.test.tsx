@@ -88,6 +88,10 @@ it("requires a real selection, allows keyboard selection, restores its ID from d
   await user.keyboard("{Enter}");
   const summary = screen.getByRole("complementary", { name: "Selected destination" });
   expect(within(summary).getByText("Lisbon, Portugal")).toBeTruthy();
+  const image = within(summary).getByRole("img");
+  expect(image.getAttribute("src")).toBe("/guest-destinations/lisbon.webp");
+  fireEvent.error(image);
+  expect(within(summary).getByText("Destination photo unavailable")).toBeTruthy();
   expect(readTripDraft("user-1").selectedDestination?.providerId).toBe("2267057");
 
   fireEvent.change(screen.getByLabelText("Start date"), { target: { value: "2030-05-10" } });
@@ -169,5 +173,32 @@ it.each([true, false])("checks controlled access before choosing the form (allow
     expect(search).toHaveBeenCalledWith("", "en", expect.any(AbortSignal));
   } finally {
     origin.mockRestore();
+  }
+});
+
+it("shows a nearby city photo and removes it when the selection is cleared", async () => {
+  const paris: DestinationOption = { ...lisbon, providerId: "2988507", name: "Paris", label: "Paris, France",
+    countryCode: "FR", countryName: "France", coordinates: { lat: 48.85, lng: 2.35 } };
+  search.mockResolvedValue([paris]);
+  const page = (lat: number, name: string) => ({ coordinates: [{ lat, lon: 2.35 }],
+    pageimage: name, thumbnail: { source: "https://upload.wikimedia.org/" + name } });
+  const fetchPhoto = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({
+    query: { pages: [page(33, "wrong.jpg"), page(48.86, "paris.jpg")] },
+  }));
+  try {
+    const user = userEvent.setup();
+    render(<App />);
+    const field = await screen.findByRole("combobox", { name: "Destination" });
+    await user.type(field, "Par");
+    await user.click(await screen.findByRole("option", { name: "Paris, France · City" }));
+    const summary = screen.getByRole("complementary", { name: "Selected destination" });
+    const photo = await within(summary).findByRole("img");
+    expect(photo.getAttribute("src")).toBe("https://upload.wikimedia.org/paris.jpg");
+    fireEvent.load(photo);
+    expect(within(summary).getByRole("link").getAttribute("href")).toContain("File:paris.jpg");
+    await user.clear(field);
+    expect(screen.queryByRole("img", { name: /Paris/ })).toBeNull();
+  } finally {
+    fetchPhoto.mockRestore();
   }
 });
