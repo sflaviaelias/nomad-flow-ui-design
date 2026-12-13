@@ -25,6 +25,8 @@ describe("GeoNames adapter", () => {
     const http = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ geonames: [] }));
     await expect(searchGeoNames("São Paulo", "pt", "test-account", http)).resolves.toEqual([]);
     const url = new URL(String(http.mock.calls[0][0]));
+    expect(url.origin + url.pathname).toBe("https://secure.geonames.org/searchJSON");
+    expect(http.mock.calls[0][1]).toMatchObject({ redirect: "error", signal: expect.any(AbortSignal) });
     expect(url.searchParams.get("name_startsWith")).toBe("São Paulo");
     expect(url.searchParams.get("lang")).toBe("pt");
     expect(url.searchParams.getAll("featureCode")).toEqual(expect.arrayContaining(["PCLI", "PPLC", "PPL"]));
@@ -75,4 +77,33 @@ it("backs off on provider throttling without doing another upstream request", as
   expect((await handler(makeRequest("Paris"))).status).toBe(429);
   expect((await handler(makeRequest("Lisbon"))).status).toBe(429);
   expect(search).toHaveBeenCalledTimes(1);
+});
+
+it("returns an explicit unavailable response on transport failure and retries the next request", async () => {
+  const http = vi.fn<typeof fetch>()
+    .mockRejectedValueOnce(new TypeError("TLS failure for username=test-account"))
+    .mockResolvedValueOnce(Response.json({ geonames: [lisbon] }));
+  const handler = createDestinationHandler({
+    origin, allowedUsers: new Set(["allowed"]), authenticate,
+    search: (query, language) => searchGeoNames(query, language, "test-account", http),
+  });
+  const failed = await handler(makeRequest("Lis"));
+  expect(failed.status).toBe(502);
+  expect(await failed.json()).toEqual({ error: "unavailable" });
+  const recovered = await handler(makeRequest("Lis"));
+  expect(recovered.status).toBe(200);
+  expect(await recovered.text()).toContain("2267057");
+});
+
+it("accepts preflight only for the exact configured preview origin", async () => {
+  const handler = createDestinationHandler({
+    origin, allowedUsers: new Set(["allowed"]), authenticate, search: vi.fn(),
+  });
+  const preflight = (value: string) => handler(new Request("https://edge.example", {
+    method: "OPTIONS", headers: { origin: value },
+  }));
+  const response = await preflight(origin);
+  expect(response.status).toBe(204);
+  expect(response.headers.get("Access-Control-Allow-Origin")).toBe(origin);
+  expect((await preflight(origin + "/")).status).toBe(403);
 });

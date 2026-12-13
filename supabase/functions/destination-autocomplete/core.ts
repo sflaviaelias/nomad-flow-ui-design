@@ -50,12 +50,18 @@ export class ProviderError extends Error {
 }
 
 export async function searchGeoNames(query: string, language: SearchLanguage, username: string, http: typeof fetch = fetch) {
-  const url = new URL("https://api.geonames.org/searchJSON");
+  const url = new URL("https://secure.geonames.org/searchJSON");
   url.search = new URLSearchParams({
     name_startsWith: query, orderby: "relevance", lang: language, maxRows: "15", username,
   }).toString();
   for (const code of [...countryCodes, ...cityCodes]) url.searchParams.append("featureCode", code);
-  const response = await http(url, { signal: AbortSignal.timeout(4500), redirect: "error" });
+  let response: Response;
+  try {
+    response = await http(url, { signal: AbortSignal.timeout(4500), redirect: "error" });
+  } catch {
+    // Transport errors may include the full URL with the provider username.
+    throw new ProviderError(502);
+  }
   if (!response.ok) throw new ProviderError(response.status === 429 ? 429 : 502);
   const data = await response.json();
   if (data?.status) throw new ProviderError([18, 19, 20].includes(Number(data.status.value)) ? 429 : 502);
