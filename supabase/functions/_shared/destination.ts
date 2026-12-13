@@ -1,3 +1,5 @@
+export const CONTROLLED_TRIP_ORIGIN = "https://nomad-flow-ui-design.vercel.app";
+
 export type DestinationOption = {
   provider: "geonames";
   providerId: string;

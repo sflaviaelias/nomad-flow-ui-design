@@ -107,3 +107,15 @@ it("accepts preflight only for the exact configured preview origin", async () =>
   expect(response.headers.get("Access-Control-Allow-Origin")).toBe(origin);
   expect((await preflight(origin + "/")).status).toBe(403);
 });
+
+it("checks access on the controlled domain without calling GeoNames for an empty query", async () => {
+  const domain = "https://nomad-flow-ui-design.vercel.app";
+  const search = vi.fn();
+  const handler = createDestinationHandler({ origin, allowedUsers: new Set(["allowed"]), authenticate, search });
+  const response = await handler(makeRequest("", "allowed", domain));
+  expect(response.status).toBe(200);
+  expect(response.headers.get("Access-Control-Allow-Origin")).toBe(domain);
+  expect((await handler(makeRequest("Lis", "other", domain))).status).toBe(403);
+  expect((await handler(makeRequest("Lis", "allowed", domain + ".example"))).status).toBe(403);
+  expect(search).not.toHaveBeenCalled();
+});
