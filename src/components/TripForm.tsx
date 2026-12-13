@@ -1,3 +1,4 @@
+import SelectedDestinationPhoto from "./SelectedDestinationPhoto";
 import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -21,9 +22,9 @@ function DestinationSummary({ selected, manualDestination }: { selected?: Destin
   const label = selected?.label ?? manualDestination?.trim();
   return (
     <aside aria-label={title} className="overflow-hidden rounded-2xl border border-accent/20 bg-white shadow-soft lg:col-start-2 lg:row-start-1 lg:row-span-2">
-      <div className="flex items-center justify-center bg-gradient-to-br from-cream to-terracotta-light px-4 py-4 lg:min-h-32">
+      {selected ? <SelectedDestinationPhoto key={selected.providerId} place={selected} /> : <div className="flex items-center justify-center bg-gradient-to-br from-cream to-terracotta-light px-4 py-4 lg:min-h-32">
         <Compass className="h-8 w-8 text-accent lg:h-12 lg:w-12" aria-hidden="true" />
-      </div>
+      </div>}
       <div className="min-w-0 p-4 sm:p-5">
         <h2 className="text-base font-semibold">{title}</h2>
         {label ? (
