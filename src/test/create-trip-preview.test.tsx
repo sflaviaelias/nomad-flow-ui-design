@@ -156,3 +156,18 @@ it("restores legacy draft fields and disables retry during provider cooldown", a
   await user.click(retry);
   expect(search).toHaveBeenCalledTimes(1);
 });
+
+it.each([true, false])("checks controlled access before choosing the form (allowed=%s)", async (allowed) => {
+  const config = await import("../../supabase/functions/_shared/destination");
+  const origin = vi.spyOn(config, "CONTROLLED_TRIP_ORIGIN", "get").mockReturnValue(window.location.origin);
+  try {
+    vi.stubEnv("VITE_DESTINATION_PREVIEW_ENABLED", "false");
+    if (allowed) search.mockResolvedValue([]);
+    else search.mockRejectedValue(new DestinationSearchError(403, 0));
+    render(<App />);
+    expect(await screen.findByRole(allowed ? "combobox" : "textbox", { name: "Destination" })).toBeTruthy();
+    expect(search).toHaveBeenCalledWith("", "en", expect.any(AbortSignal));
+  } finally {
+    origin.mockRestore();
+  }
+});

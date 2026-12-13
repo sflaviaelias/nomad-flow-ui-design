@@ -1,4 +1,4 @@
-import type { DestinationOption } from "../_shared/destination.ts";
+import { CONTROLLED_TRIP_ORIGIN, type DestinationOption } from "../_shared/destination.ts";
 import { ProviderError, type SearchLanguage } from "./core.ts";
 
 type Options = {
@@ -16,11 +16,13 @@ export function createDestinationHandler({ origin, allowedUsers, authenticate, s
   let cooldownUntil = 0;
 
   return async (request: Request) => {
+    const requestedOrigin = request.headers.get("origin");
+    const allowedOrigin = requestedOrigin === CONTROLLED_TRIP_ORIGIN ? CONTROLLED_TRIP_ORIGIN : origin;
     const headers = {
       "Content-Type": "application/json",
       "Cache-Control": "no-store",
       "Vary": "Origin",
-      "Access-Control-Allow-Origin": origin,
+      "Access-Control-Allow-Origin": allowedOrigin,
       "Access-Control-Allow-Headers": "authorization, apikey, content-type",
       "Access-Control-Allow-Methods": "POST, OPTIONS",
       "Access-Control-Expose-Headers": "Retry-After",
@@ -29,7 +31,7 @@ export function createDestinationHandler({ origin, allowedUsers, authenticate, s
       status, headers: { ...headers, ...(retryAfter ? { "Retry-After": String(retryAfter) } : {}) },
     });
     if (!origin || !allowedUsers.size) return reply({ error: "unavailable" }, 503);
-    if (request.headers.get("origin") !== origin) return reply({ error: "forbidden" }, 403);
+    if (requestedOrigin !== allowedOrigin) return reply({ error: "forbidden" }, 403);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     if (request.method !== "POST") return reply({ error: "method" }, 405);
     try {
