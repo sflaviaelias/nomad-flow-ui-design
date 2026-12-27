@@ -2,10 +2,18 @@
 const MODEL = "gpt-image-2.6-flare";
 const SIZE = "1536x864";
 const QUALITY = "medium";
-const CITY = "Gjirokastër";
-const COUNTRY = "Albania";
+export function buildPrompt(city: string, country: string) {
+  return `Create ONE standalone 16:9 panoramic cover illustration for Go Nomad, a cohesive editorial travel collection, depicting ${city}, ${country}. Art direction: softly abstract watercolor urban/travel sketch on subtly textured warm ivory paper. Use a restrained, muted terracotta, sage/olive green, warm ochre, beige and dusty blue watercolor palette; no loud saturated colors. Introduce a modest abstraction: simplified silhouettes, large translucent overlapping watercolor washes, expressive loose fine sepia ink lines, softly broken edges, economical details, some painted forms dissolving into blank paper. Keep a single recognizable central landmark or natural feature, a clear foreground/midground/background, and a few authentic local features. Avoid both photorealism and fully abstract painting; a viewer should still recognize the destination. Keep a consistent degree of simplification, scale of forms, low contrast and airy composition as a cohesive set. No typography, text, labels, border, frame, collage, logo, or invented landmarks. Edge-to-edge wide composition with generous visual breathing room.`;
+}
 
-export const PROMPT = `Create ONE standalone 16:9 panoramic cover illustration for Go Nomad, a cohesive editorial travel collection, depicting ${CITY}, ${COUNTRY}. Art direction: softly abstract watercolor urban/travel sketch on subtly textured warm ivory paper. Use a restrained, muted terracotta, sage/olive green, warm ochre, beige and dusty blue watercolor palette; no loud saturated colors. Introduce a modest abstraction: simplified silhouettes, large translucent overlapping watercolor washes, expressive loose fine sepia ink lines, softly broken edges, economical details, some painted forms dissolving into blank paper. Keep a single recognizable central landmark or natural feature, a clear foreground/midground/background, and a few authentic local features. Avoid both photorealism and fully abstract painting; a viewer should still recognize the destination. Keep a consistent degree of simplification, scale of forms, low contrast and airy composition as a cohesive set. No typography, text, labels, border, frame, collage, logo, or invented landmarks. Edge-to-edge wide composition with generous visual breathing room.`;
+// This manual POC only accepts short place labels, not arbitrary prompt fields.
+function parsePlace(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const name = value.normalize("NFC").trim().replace(/ +/g, " ");
+  if (name.length < 1 || name.length > 80 || !/\p{L}/u.test(name) ||
+      !/^[\p{L}\p{M}\p{N} .’'ʻʼ-]+$/u.test(name)) return null;
+  return name;
+}
 
 type ReadEnv = (name: string) => string | undefined;
 type ProviderResponse = {
@@ -79,20 +87,25 @@ export async function handleRequest(req: Request, env: ReadEnv, call: typeof fet
   const action = (body as { action?: unknown }).action;
   const apiKey = env("OPENAI_API_KEY");
   if (action === "check") return reply({
-    status: "ready", key_configured: Boolean(apiKey), model: MODEL, city: CITY, country: COUNTRY,
+    status: "ready", key_configured: Boolean(apiKey), model: MODEL, required_generation_fields: ["city", "country"],
     prompt_version: "watercolor-v2", size: SIZE, quality: QUALITY, paid_request: false,
   });
   if (action !== "generate-one-image") return reply({ error: "explicit_generation_confirmation_required" }, 400);
+  const destination = body as { city?: unknown; country?: unknown };
+  const city = parsePlace(destination.city);
+  const country = parsePlace(destination.country);
+  if (!city || !country) return reply({ error: "valid_city_and_country_required" }, 400);
   if (!apiKey) return reply({ error: "openai_key_not_configured" }, 503);
+  const prompt = buildPrompt(city, country);
   const start = performance.now();
   let providerRequestId: string | null = null;
   try {
-    // Exactly one provider request. No automatic retries and no arbitrary request fields.
+    // Exactly one provider request. City/country are the only variable prompt fields; no automatic retries.
     const response = await call("https://api.openai.com/v1/images/generations", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
       body: JSON.stringify({
-        model: MODEL, prompt: PROMPT, n: 1, size: SIZE, quality: QUALITY,
+        model: MODEL, prompt, n: 1, size: SIZE, quality: QUALITY,
         output_format: "webp", output_compression: 85, background: "opaque",
       }),
       signal: AbortSignal.timeout(120_000),
@@ -104,7 +117,7 @@ export async function handleRequest(req: Request, env: ReadEnv, call: typeof fet
         provider_request_id: providerRequestId, elapsed_ms: Math.round(performance.now() - start) }, 502);
     }
     const metrics = {
-      model: MODEL, prompt_version: "watercolor-v2", city: CITY, country: COUNTRY,
+      model: MODEL, prompt_version: "watercolor-v2", city, country,
       size: SIZE, quality: QUALITY, elapsed_ms: Math.round(performance.now() - start),
       provider_status: response.status, provider_request_id: providerRequestId,
     };
