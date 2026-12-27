@@ -79,3 +79,20 @@ test("missing usage and timeout are handled safely", async () => {
   const r = await handleRequest(request({ action: "generate-one-image" }), fakeEnv, async () => { throw new DOMException("timeout", "TimeoutError"); });
   assert.equal(r.status, 504);
 });
+
+test("dedicated POC token permits check without admin key or paid call", async () => {
+  const token = "mock-only-token-12345678901234567890";
+  const scopedEnv = (name: string) => name === "AI_IMAGE_POC_TOKEN" ? token : fakeEnv(name);
+  const scoped = (value: string) => new Request("https://example.invalid", {
+    method: "POST", headers: { "x-poc-token": value, Authorization: "Bearer fake-publishable" },
+    body: '{"action":"check"}',
+  });
+  const good = await handleRequest(scoped(token), scopedEnv, never);
+  assert.equal(good.status, 200);
+  const body = await good.json();
+  assert.equal(body.paid_request, false);
+  assert.ok(!JSON.stringify(body).includes(token));
+  assert.equal((await handleRequest(scoped("wrong"), scopedEnv, never)).status, 403);
+  assert.equal((await handleRequest(scoped(token), fakeEnv, never)).status, 403);
+  assert.equal((await handleRequest(scoped("short"), name => name === "AI_IMAGE_POC_TOKEN" ? "short" : fakeEnv(name), never)).status, 403);
+});
