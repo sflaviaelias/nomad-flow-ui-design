@@ -60,7 +60,19 @@ export function estimatedCost(usage: ProviderResponse["usage"]) {
 
 export async function handleRequest(req: Request, env: ReadEnv, call: typeof fetch = fetch) {
   if (req.method !== "POST") return reply({ error: "method_not_allowed" }, 405);
-  if (!isAuthorizedOperator(req, env)) return reply({ error: "poc_access_required" }, 403);
+  if (!isAuthorizedOperator(req, env)) {
+    const configured = env("AI_IMAGE_POC_TOKEN");
+    const provided = req.headers.get("x-poc-token");
+    // Diagnostic booleans only. Never log the token, the caller's headers, or secret length.
+    console.warn(JSON.stringify({
+      event: "ai_image_poc_auth_denied",
+      token_configured: Boolean(configured),
+      configured_token_meets_minimum: typeof configured === "string" && configured.length >= 32,
+      token_header_received: Boolean(provided),
+      token_lengths_match: Boolean(configured && provided && configured.length === provided.length),
+    }));
+    return reply({ error: "poc_access_required" }, 403);
+  }
   let body: unknown;
   try { body = await req.json(); } catch { return reply({ error: "invalid_json" }, 400); }
   if (!body || typeof body !== "object") return reply({ error: "invalid_body" }, 400);
