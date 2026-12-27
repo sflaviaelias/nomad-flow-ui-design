@@ -21,7 +21,17 @@ function reply(body: Record<string, unknown>, status = 200) {
   });
 }
 
-function isAdmin(req: Request, env: ReadEnv): boolean {
+function sameToken(expected: string, provided: string | null): boolean {
+  if (!provided || expected.length < 32 || provided.length !== expected.length) return false;
+  let mismatch = 0;
+  for (let i = 0; i < expected.length; i++) mismatch |= expected.charCodeAt(i) ^ provided.charCodeAt(i);
+  return mismatch === 0;
+}
+
+function isAuthorizedOperator(req: Request, env: ReadEnv): boolean {
+  // A dedicated token grants access only to this isolated POC, not project administration.
+  const pocToken = env("AI_IMAGE_POC_TOKEN");
+  if (pocToken && sameToken(pocToken, req.headers.get("x-poc-token"))) return true;
   const legacy = env("SUPABASE_SERVICE_ROLE_KEY");
   if (legacy && (req.headers.get("authorization") === `Bearer ${legacy}` || req.headers.get("apikey") === legacy)) return true;
   // New API keys belong in apikey. Only accept the project's default privileged key.
@@ -50,7 +60,7 @@ export function estimatedCost(usage: ProviderResponse["usage"]) {
 
 export async function handleRequest(req: Request, env: ReadEnv, call: typeof fetch = fetch) {
   if (req.method !== "POST") return reply({ error: "method_not_allowed" }, 405);
-  if (!isAdmin(req, env)) return reply({ error: "administrator_required" }, 403);
+  if (!isAuthorizedOperator(req, env)) return reply({ error: "poc_access_required" }, 403);
   let body: unknown;
   try { body = await req.json(); } catch { return reply({ error: "invalid_json" }, 400); }
   if (!body || typeof body !== "object") return reply({ error: "invalid_body" }, 400);
